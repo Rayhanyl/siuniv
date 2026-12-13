@@ -11,12 +11,14 @@ documentation/
 ├── README.md                       # Indeks utama & urutan baca dokumentasi
 ├── 01-product/
 │   └── PRD.md                      # Kebutuhan produk, alur bisnis, modul & roadmap
-└── 02-technical/
-    ├── 01-ARCHITECTURE.md          # Struktur folder backend/frontend & aturan modularisasi
-    ├── 02-SECURITY.md              # Arsitektur keamanan, anti-IDOR, Midtrans & test checklist
-    ├── 03-VALIDATION.md            # Spesifikasi validasi backend (FormRequest) & frontend (useForm)
-    ├── 04-DATABASE.md              # Skema database AKADEMA, DBML code (dbdiagram.io) & ERD
-    └── DESIGN.MD                   # Identitas merek AKADEMA, warna, tipografi, skeleton & aturan UI
+├── 02-technical/
+│   ├── 01-ARCHITECTURE.md          # Struktur folder backend/frontend & aturan modularisasi
+│   ├── 02-SECURITY.md              # Arsitektur keamanan, anti-IDOR, Midtrans & test checklist
+│   ├── 03-VALIDATION.md            # Spesifikasi validasi backend (FormRequest) & frontend (useForm)
+│   ├── 04-DATABASE.md              # Skema database AKADEMA, DBML code (dbdiagram.io) & ERD
+│   └── DESIGN.MD                   # Identitas merek AKADEMA, warna, tipografi, skeleton & aturan UI
+└── 03-guides/
+    └── 01-DEVELOPMENT-ROADMAP.md   # Panduan & checklist eksekusi development bertahap (Sprint 0–5)
 ```
 
 ---
@@ -31,6 +33,7 @@ documentation/
 | **4** | Teknis | [03-VALIDATION.md](./02-technical/03-VALIDATION.md) | 1.2 | Final Locked | Dual-layer validation (Frontend React + Backend Laravel FormRequest & DB locking) untuk seluruh 9 modul beserta penanganan upload multipart Inertia (`_method`). |
 | **5** | Teknis | [04-DATABASE.md](./02-technical/04-DATABASE.md) | 1.0 | Final Locked | Skema database lengkap **AKADEMA**, DBML code siap pakai untuk `dbdiagram.io`, diagram ERD Mermaid, dan daftar migrasi Sprint 0. |
 | **6** | Teknis | [DESIGN.MD](./02-technical/DESIGN.MD) | 1.0 | Final Locked | Sistem desain **AKADEMA** (Deep Navy + Gold/Amber), tipografi **Poppins**, arsitektur layout publik & portal, sistem loading **Skeleton**, dan aturan *Single-Action* anti-tombol berulang. |
+| **7** | Panduan | [01-DEVELOPMENT-ROADMAP.md](./03-guides/01-DEVELOPMENT-ROADMAP.md) | 1.0 | Active Guide | Status progres aktual & rencana eksekusi bertahap per sub-sprint (`Sprint 1B` s.d. `Sprint 5`) beserta *Definition of Done*. |
 
 ---
 
