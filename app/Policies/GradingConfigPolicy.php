@@ -6,13 +6,14 @@ use App\Enums\GradingScope;
 use App\Models\Course;
 use App\Models\GradeScale;
 use App\Models\GradeWeightConfig;
+use App\Models\Schedule;
 use App\Models\User;
 
 class GradingConfigPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['Admin', 'Operator']);
+        return $user->hasAnyRole(['Admin', 'Operator', 'Teacher']);
     }
 
     public function manageWeight(User $user, string $scopeType, ?int $departmentId = null, ?int $courseId = null): bool
@@ -33,6 +34,13 @@ class GradingConfigPolicy
             }
 
             return false;
+        }
+
+        if ($user->hasRole('Teacher') && $user->teacher && $scopeType === GradingScope::COURSE->value && $courseId) {
+            $teacherId = (int) $user->teacher->id;
+
+            return Course::query()->where('id', $courseId)->where('teacher_id', $teacherId)->exists()
+                || Schedule::query()->where('course_id', $courseId)->where('teacher_id', $teacherId)->exists();
         }
 
         return false;

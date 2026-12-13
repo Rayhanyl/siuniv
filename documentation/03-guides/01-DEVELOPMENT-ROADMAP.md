@@ -16,13 +16,13 @@ Dokumen ini memecah pengembangan **AKADEMA** menjadi tahapan kecil (*sub-sprint*
 | **Sprint 1A** | Portal Publik (`/`, `/tentang`, `/program-studi`, `/pmb`, `/artikel`, `/kontak`) & Dashboard Admin | **Selesai** | `Public/*Controller`, `Admin/DashboardController`, `AdminDashboardService`, `LandingPortalTest`, `AdminDashboardTest` tersedia. |
 | **Sprint 1B** | Shared UI Kit (`DataTable`, `ConfirmDialog`, `ImageUploadField`) & CMS Admin | **Selesai** | Shared table/form kit, CRUD CMS (`UniversityProfile`, `Article`, `Testimonial`, `Faq`, `ContactMessage`), & `CmsManagementTest` tersedia. |
 | **Sprint 1C** | Master Data Akademik (Admin & Scope Prodi) | **Selesai** | Policy, Service, CRUD Fakultas/Prodi/TA/Kelas/MK/UKT/Aturan Cicilan/Konfigurasi Nilai, `MasterAcademicTest`, `GradingConfigTest`. |
-| **Sprint 1D** | Manajemen Civitas, Operator, Naik Semester Massal & Dashboard Operator | **Belum** | CRUD Operator, Dosen, Mahasiswa, `StudentPromotionService`, serta `Operator\DashboardController`. |
-| **Sprint 2A** | Penjadwalan Kuliah & Deteksi Bentrok 3 Arah | **Belum** | `ScheduleConflictService`, CRUD Jadwal (Admin/Operator), jadwal mengajar Dosen, jadwal prodi/KRS Mahasiswa. |
-| **Sprint 2B** | Keuangan, Cicilan UKT, Midtrans Snap, Webhook, Kwitansi PDF & Export | **Belum** | `FeeBillingService`, `MidtransService`, `MidtransWebhookController`, `PdfExportService`, `FeeRecapExport`. |
-| **Sprint 3** | Pengajuan KRS Mahasiswa, Approval Operator & Kartu KRS PDF | **Belum** | `StudyPlanService` (`lockForUpdate` kuota), validasi DP/SKS/bentrok, review Approve/Reject, cetak KRS PDF. |
-| **Sprint 4A** | Presensi Perkuliahan (Dosen & Mahasiswa) + Rekap Export | **Belum** | Input/update presensi per pertemuan (`schedule_id`), rekap kehadiran mahasiswa, export presensi. |
-| **Sprint 4B** | Penilaian Dinamis, Finalisasi Nilai, KHS/IPK & Dashboard Dosen/Mahasiswa | **Belum** | `GradingConfigResolver`, `StudyResultService`, finalisasi `is_locked`, gerbang UKT 100%, cetak KHS PDF, dashboard Dosen & Mahasiswa. |
-| **Sprint 5** | Pengujian Keamanan Lengkap, Audit & Polishing Rilis | **Belum** | 17+ checklist keamanan `02-SECURITY.md`, unit test seluruh `Services/`, audit dependency, kesiapan deploy. |
+| **Sprint 1D** | Manajemen Civitas, Operator, Naik Semester Massal & Dashboard Operator | **Selesai** | Policy, Service, CRUD Operator/Dosen/Mahasiswa, `StudentPromotionService`, `Operator\DashboardController`, `CivitasManagementTest`, & `OperatorDashboardTest`. |
+| **Sprint 2A** | Penjadwalan Kuliah & Deteksi Bentrok 3 Arah | **Selesai** | `ScheduleConflictService`, `ScheduleService`, `SchedulePolicy`, CRUD Admin/Operator, Jadwal Dosen & Mahasiswa, serta `ScheduleManagementTest`. |
+| **Sprint 2B** | Keuangan, Cicilan UKT, Midtrans Snap, Webhook, Kwitansi PDF & Export | **Selesai** | `FeeBillingService`, `MidtransService`, `PdfExportService`, `CsvExportService`, `FeeRecapExport`, `FeePolicy`, `MidtransWebhookController`, CRUD/UI Tagihan Admin/Operator/Mahasiswa, & `FeeBillingAndWebhookTest`. |
+| **Sprint 3** | Pengajuan KRS Mahasiswa, Approval Operator & Kartu KRS PDF | **Selesai** | `StudyPlanService` (`lockForUpdate` kuota, IPS credit limit), `StudyPlanPolicy`, `PdfExportService::downloadStudyPlanCard`, UI Pengajuan/Review KRS, & `StudyPlanManagementTest`. |
+| **Sprint 4A** | Presensi Perkuliahan (Dosen & Mahasiswa) + Rekap Export | **Selesai** | `AttendancePolicy`, `AttendanceService`, `AttendanceExport`, PDF Rekap Presensi, UI Dosen & Mahasiswa, & `AttendanceManagementTest`. |
+| **Sprint 4B** | Penilaian Dinamis, Finalisasi Nilai, KHS/IPK & Dashboard Dosen/Mahasiswa | **Selesai** | `GradingConfigResolver`, `StudyResultService`, `GradePolicy`, `StudyResultPolicy`, `TeacherDashboardService`, `StudentDashboardService`, `GradeRecapExport`, PDF KHS/Nilai, & test lengkap. |
+| **Sprint 5** | Pengujian Keamanan Lengkap, Audit & Polishing Rilis | **Selesai** | Suite keamanan `ComprehensiveSecurityChecklistTest`, unit test `Services/`, audit `composer`/`npm`, verifikasi `npm run build` & `php artisan test`. |
 
 ---
 

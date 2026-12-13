@@ -1,0 +1,117 @@
+<?php
+
+use App\Enums\StudentStatus;
+use App\Models\AcademicYear;
+use App\Models\Department;
+use App\Models\Faculty;
+use App\Models\Fee;
+use App\Models\FeeGroup;
+use App\Models\Student;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+
+beforeEach(function () {
+    $this->seed(DatabaseSeeder::class);
+});
+
+test('contact endpoint rate limits above 5 requests in 10 minutes', function () {
+    for ($i = 1; $i <= 5; $i++) {
+        $this->post(route('public.contact.store'), [
+            'name' => "Pengirim {$i}",
+            'email' => "pengirim{$i}@example.com",
+            'subject' => 'Pertanyaan Akademik',
+            'message' => 'Mohon informasi jadwal pendaftaran ulang semester baru.',
+            'website' => '',
+        ])->assertRedirect();
+    }
+
+    $this->post(route('public.contact.store'), [
+        'name' => 'Pengirim 6',
+        'email' => 'pengirim6@example.com',
+        'subject' => 'Pertanyaan Akademik',
+        'message' => 'Mohon informasi jadwal pendaftaran ulang semester baru.',
+        'website' => '',
+    ])->assertStatus(429);
+});
+
+test('table queries sanitize non-whitelisted sort parameters and cap per_page at 100', function () {
+    $admin = User::query()->where('email', 'admin@akadema.ac.id')->firstOrFail();
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.students.index', [
+            'sort' => 'users.password; DROP TABLE users;--',
+            'direction' => 'sideways',
+            'per_page' => 99999,
+        ]))
+        ->assertOk();
+
+    // Assert paginated meta per_page is capped at 100 and SQL did not crash
+    $props = $response->original->getData()['page']['props'];
+    expect($props['students']['per_page'])->toBe(100);
+});
+
+test('authenticated routes include cache-control no-store and security headers', function () {
+    $studentUser = User::query()->where('email', 'mahasiswa@akadema.ac.id')->firstOrFail();
+
+    $response = $this->actingAs($studentUser)
+        ->get(route('student.dashboard'))
+        ->assertOk();
+
+    expect($response->headers->get('X-Frame-Options'))->toBe('SAMEORIGIN');
+    expect($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+    expect(strtolower((string) $response->headers->get('Cache-Control')))->toContain('no-store');
+});
+
+test('midtrans finish redirect query spoofing cannot mark tuition paid and operator cannot create privileged roles', function () {
+    $operatorUser = User::query()->where('email', 'operator@akadema.ac.id')->firstOrFail();
+    $studentUser = User::query()->where('email', 'mahasiswa@akadema.ac.id')->firstOrFail();
+    $student = $studentUser->student;
+    $activeYear = activeAcademicYear();
+    $feeGroup = FeeGroup::query()->firstOrFail();
+
+    $fee = Fee::query()->create([
+        'fee_code' => 'UKT-SPOOF-1',
+        'student_id' => $student->id,
+        'fee_group_id' => $feeGroup->id,
+        'academic_year_id' => $activeYear->id,
+        'semester' => $student->semester,
+        'total_amount' => 3000000,
+        'paid_amount' => 0,
+        'remaining_amount' => 3000000,
+        'status' => 'Belum Bayar',
+    ]);
+
+    // Passing fake Midtrans query parameters on student fee page does nothing to DB
+    $this->actingAs($studentUser)
+        ->get(route('student.fees.show', [
+            'fee' => $fee->id,
+            'transaction_status' => 'settlement',
+            'status_code' => '200',
+            'gross_amount' => '3000000.00',
+        ]))
+        ->assertOk();
+
+    expect($fee->fresh()->paid_amount)->toBe(0);
+    expect($fee->fresh()->status->value)->toBe('Belum Bayar');
+
+    // Passing role='Admin' inside Operator's student creation payload still forces role = 'Student'
+    $this->actingAs($operatorUser)
+        ->post(route('operator.students.store'), [
+            'name' => 'Student Role Force',
+            'email' => 'spoof-role@akadema.ac.id',
+            'password' => 'Secret123!',
+            'student_number' => '2026777001',
+            'faculty_id' => $operatorUser->operator->faculty_id,
+            'department_id' => $operatorUser->operator->department_id,
+            'fee_group_id' => $feeGroup->id,
+            'batch' => 2026,
+            'semester' => 1,
+            'status' => StudentStatus::ACTIVE->value,
+            'role' => 'Admin',
+        ])
+        ->assertRedirect();
+
+    $createdUser = User::query()->where('email', 'spoof-role@akadema.ac.id')->firstOrFail();
+    expect($createdUser->hasRole('Admin'))->toBeFalse();
+    expect($createdUser->hasRole('Student'))->toBeTrue();
+});
