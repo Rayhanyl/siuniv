@@ -192,7 +192,7 @@ class ScheduleService
      */
     public function getStudentSemesterSchedules(Student $student, ?AcademicYear $activeYear): array
     {
-        if (!$activeYear) {
+        if (! $activeYear) {
             return [
                 'schedules' => collect(),
                 'enrolled_schedule_ids' => [],

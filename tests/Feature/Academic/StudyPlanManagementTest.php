@@ -28,7 +28,7 @@ function markStudentDpPaid(Student $student, int $academicYearId): Fee
     $feeGroup = $student->feeGroup ?? FeeGroup::query()->firstOrFail();
 
     $fee = Fee::query()->create([
-        'fee_code' => 'UKT-KRS-' . $student->id,
+        'fee_code' => 'UKT-KRS-'.$student->id,
         'student_id' => $student->id,
         'fee_group_id' => $feeGroup->id,
         'academic_year_id' => $academicYearId,
@@ -42,7 +42,7 @@ function markStudentDpPaid(Student $student, int $academicYearId): Fee
     FeeInstallment::query()->create([
         'fee_id' => $fee->id,
         'installment_number' => 1,
-        'order_id' => 'UKT-KRS-ORD-' . $student->id,
+        'order_id' => 'UKT-KRS-ORD-'.$student->id,
         'amount' => 1500000,
         'status' => FeeStatus::SUCCESS->value,
         'payment_method' => 'midtrans',

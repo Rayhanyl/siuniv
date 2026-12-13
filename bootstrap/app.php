@@ -53,7 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
             $status = $response->getStatusCode();
 
-            if (!app()->environment(['local', 'testing']) && in_array($status, [403, 404, 500, 503], true)) {
+            if (! app()->environment(['local', 'testing']) && in_array($status, [403, 404, 500, 503], true)) {
                 $page = match ($status) {
                     403 => 'Errors/403',
                     404 => 'Errors/404',

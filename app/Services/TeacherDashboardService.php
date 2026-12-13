@@ -22,7 +22,7 @@ class TeacherDashboardService
      */
     public function getSummary(?Teachers $teacher, ?AcademicYear $activeYear): array
     {
-        if (!$teacher) {
+        if (! $teacher) {
             return ['kpis' => [], 'schedules' => [], 'announcements' => []];
         }
 

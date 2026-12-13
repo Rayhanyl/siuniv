@@ -1,7 +1,6 @@
 <?php
-namespace App\Enums;
 
-use GuzzleHttp\Psr7\Message;
+namespace App\Enums;
 
 enum MessageType: string
 {
@@ -12,7 +11,7 @@ enum MessageType: string
 
     public function message(string $entity = '', ?string $error = null): string
     {
-        if($this === MessageType::ERROR && $error) {
+        if ($this === MessageType::ERROR && $error) {
             return "{$this->value} {$error}";
         }
 

@@ -2,7 +2,7 @@
 
 use App\Models\AcademicYear;
 
-if (!function_exists('flashMessage')) {
+if (! function_exists('flashMessage')) {
     function flashMessage(string $message, string $type = 'success'): void
     {
         session()->flash('message', $message);
@@ -10,32 +10,32 @@ if (!function_exists('flashMessage')) {
     }
 }
 
-if (!function_exists('signatureMidtrans')) {
+if (! function_exists('signatureMidtrans')) {
     function signatureMidtrans(
         string $order_id,
         string $status_code,
         string $gross_amount,
         string $server_key,
     ): string {
-        return hash('sha512', $order_id . $status_code . $gross_amount . $server_key);
+        return hash('sha512', $order_id.$status_code.$gross_amount.$server_key);
     }
 }
 
-if (!function_exists('activeAcademicYear')) {
+if (! function_exists('activeAcademicYear')) {
     function activeAcademicYear(): ?AcademicYear
     {
         return AcademicYear::query()->where('is_active', true)->first();
     }
 }
 
-if (!function_exists('formatRupiah')) {
+if (! function_exists('formatRupiah')) {
     function formatRupiah(int|float $amount): string
     {
-        return 'Rp ' . number_format((float) $amount, 0, ',', '.');
+        return 'Rp '.number_format((float) $amount, 0, ',', '.');
     }
 }
 
-if (!function_exists('getLetterGrade')) {
+if (! function_exists('getLetterGrade')) {
     function getLetterGrade(float|int $grade): string
     {
         $score = round((float) $grade, 2);
@@ -55,7 +55,7 @@ if (!function_exists('getLetterGrade')) {
     }
 }
 
-if (!function_exists('getWeightValue')) {
+if (! function_exists('getWeightValue')) {
     function getWeightValue(string $letter): float
     {
         return match (strtoupper(trim($letter))) {

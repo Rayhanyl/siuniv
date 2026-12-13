@@ -15,7 +15,7 @@ class ForceChangePasswordController extends Controller
 {
     public function show(Request $request): Response|RedirectResponse
     {
-        if (!$request->user()?->must_change_password) {
+        if (! $request->user()?->must_change_password) {
             return redirect()->route('dashboard');
         }
 

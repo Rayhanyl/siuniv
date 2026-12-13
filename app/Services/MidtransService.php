@@ -13,7 +13,7 @@ class MidtransService
 {
     public function isConfigured(): bool
     {
-        return !empty(config('midtrans.server_key')) && !empty(config('midtrans.client_key'));
+        return ! empty(config('midtrans.server_key')) && ! empty(config('midtrans.client_key'));
     }
 
     public function createSnapTransaction(FeeInstallment $installment, Fee $fee, Student $student): string
@@ -44,7 +44,7 @@ class MidtransService
             ],
             'item_details' => [
                 [
-                    'id' => $fee->fee_code . '-T' . $installment->installment_number,
+                    'id' => $fee->fee_code.'-T'.$installment->installment_number,
                     'price' => (int) $installment->amount,
                     'quantity' => 1,
                     'name' => substr("UKT {$fee->fee_code} (Termin #{$installment->installment_number})", 0, 50),
@@ -57,7 +57,7 @@ class MidtransService
             ->timeout(15)
             ->post($snapApiUrl, $payload);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw ValidationException::withMessages([
                 'payment' => 'Gagal menghubungi gateway pembayaran Midtrans. Silakan coba beberapa saat lagi.',
             ]);

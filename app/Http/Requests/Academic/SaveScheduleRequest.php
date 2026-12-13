@@ -69,7 +69,7 @@ class SaveScheduleRequest extends FormRequest
                 ->where('faculty_id', $this->input('faculty_id'))
                 ->exists();
 
-            if (!$validDepartment) {
+            if (! $validDepartment) {
                 $validator->errors()->add('department_id', 'Program studi tidak termasuk dalam fakultas yang dipilih.');
             }
 
@@ -78,7 +78,7 @@ class SaveScheduleRequest extends FormRequest
                 ->where('department_id', $this->input('department_id'))
                 ->exists();
 
-            if (!$validCourse) {
+            if (! $validCourse) {
                 $validator->errors()->add('course_id', 'Mata kuliah harus berasal dari program studi yang dipilih.');
             }
 
@@ -88,7 +88,7 @@ class SaveScheduleRequest extends FormRequest
                 ->where('academic_year_id', $this->input('academic_year_id'))
                 ->exists();
 
-            if (!$validClassroom) {
+            if (! $validClassroom) {
                 $validator->errors()->add('classroom_id', 'Kelas harus berada pada program studi dan tahun akademik yang dipilih.');
             }
         });

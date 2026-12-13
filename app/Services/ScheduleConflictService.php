@@ -36,21 +36,21 @@ class ScheduleConflictService
             $existingStart = $this->toMinutes((string) $existing->start_time);
             $existingEnd = $this->toMinutes((string) $existing->end_time);
 
-            if (!($existingStart < $newEnd && $existingEnd > $newStart)) {
+            if (! ($existingStart < $newEnd && $existingEnd > $newStart)) {
                 continue;
             }
 
             $timeRange = substr((string) $existing->start_time, 0, 5)
-                . '–'
-                . substr((string) $existing->end_time, 0, 5);
+                .'–'
+                .substr((string) $existing->end_time, 0, 5);
             $courseName = $existing->course?->name ?? 'jadwal lain';
 
-            if ((int) $existing->classroom_id === $classroomId && !isset($errors['classroom_id'])) {
+            if ((int) $existing->classroom_id === $classroomId && ! isset($errors['classroom_id'])) {
                 $classroomName = $existing->classroom?->name ?? 'Kelas ini';
                 $errors['classroom_id'] = "Bentrok kelas: {$classroomName} sudah digunakan untuk {$courseName} pada hari {$dayOfWeek} pukul {$timeRange}.";
             }
 
-            if ((int) $existing->teacher_id === $teacherId && !isset($errors['teacher_id'])) {
+            if ((int) $existing->teacher_id === $teacherId && ! isset($errors['teacher_id'])) {
                 $teacherName = $existing->teacher?->user?->name ?? 'Dosen ini';
                 $errors['teacher_id'] = "Bentrok dosen: {$teacherName} sedang mengajar {$courseName} pada hari {$dayOfWeek} pukul {$timeRange}.";
             }
@@ -60,7 +60,7 @@ class ScheduleConflictService
                 $roomNormalized !== ''
                 && $roomNormalized !== 'daring'
                 && $existingRoom === $roomNormalized
-                && !isset($errors['room'])
+                && ! isset($errors['room'])
             ) {
                 $errors['room'] = "Bentrok ruangan: Ruangan {$existing->room} sedang digunakan oleh {$courseName} pada hari {$dayOfWeek} pukul {$timeRange}.";
             }

@@ -32,7 +32,7 @@ class DemoActivitySeeder extends Seeder
             ?? Student::query()->first();
         $operatorUser = User::query()->where('email', 'operator@akadema.ac.id')->first();
 
-        if (!$activeYear || !$teacher || !$student) {
+        if (! $activeYear || ! $teacher || ! $student) {
             return;
         }
 
@@ -40,7 +40,7 @@ class DemoActivitySeeder extends Seeder
             ->where('department_id', $student->department_id)
             ->first();
 
-        if (!$classroom) {
+        if (! $classroom) {
             return;
         }
 
@@ -97,7 +97,7 @@ class DemoActivitySeeder extends Seeder
                 'semester' => $student->semester,
             ],
             [
-                'fee_code' => 'UKT-DEMO-' . $student->id . '-S' . $student->semester,
+                'fee_code' => 'UKT-DEMO-'.$student->id.'-S'.$student->semester,
                 'fee_group_id' => $student->fee_group_id,
                 'total_amount' => $totalFee,
                 'paid_amount' => $paidAmount,
@@ -107,7 +107,7 @@ class DemoActivitySeeder extends Seeder
         );
 
         FeeInstallment::query()->firstOrCreate(
-            ['order_id' => 'UKT-DEMO-ORD-' . $fee->id . '-1'],
+            ['order_id' => 'UKT-DEMO-ORD-'.$fee->id.'-1'],
             [
                 'fee_id' => $fee->id,
                 'installment_number' => 1,
@@ -134,7 +134,7 @@ class DemoActivitySeeder extends Seeder
 
         $studyPlan->schedules()->syncWithoutDetaching($scheduleIds);
 
-        if (!empty($scheduleIds[0])) {
+        if (! empty($scheduleIds[0])) {
             $firstSchedule = Schedule::query()->find($scheduleIds[0]);
             if ($firstSchedule) {
                 Attendance::query()->updateOrCreate(

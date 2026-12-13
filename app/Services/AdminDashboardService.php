@@ -59,6 +59,7 @@ class AdminDashboardService
             FeeInvoiceStatus::UNPAID->value => '#ef4444',
         ])->map(function (string $color, string $status) use ($feeStatusCounts) {
             $row = $feeStatusCounts->get($status);
+
             return [
                 'name' => $status,
                 'count' => (int) ($row->total ?? 0),

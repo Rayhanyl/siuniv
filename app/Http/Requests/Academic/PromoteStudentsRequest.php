@@ -44,7 +44,7 @@ class PromoteStudentsRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
-            if ($validator->errors()->isNotEmpty() || !$this->filled('target_classroom_id')) {
+            if ($validator->errors()->isNotEmpty() || ! $this->filled('target_classroom_id')) {
                 return;
             }
 
@@ -53,7 +53,7 @@ class PromoteStudentsRequest extends FormRequest
                 ->where('department_id', $this->input('department_id'))
                 ->exists();
 
-            if (!$validTarget) {
+            if (! $validTarget) {
                 $validator->errors()->add(
                     'target_classroom_id',
                     'Kelas tujuan harus berada pada program studi yang sama.',

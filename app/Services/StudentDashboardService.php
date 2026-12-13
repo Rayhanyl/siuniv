@@ -25,7 +25,7 @@ class StudentDashboardService
      */
     public function getSummary(?Student $student, ?AcademicYear $activeYear): array
     {
-        if (!$student) {
+        if (! $student) {
             return ['kpis' => [], 'announcements' => [], 'schedules' => []];
         }
 

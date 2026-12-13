@@ -46,7 +46,7 @@ trait ManagesUserAccounts
             'email' => $data['email'],
         ];
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $payload['password'] = Hash::make((string) $data['password']);
         }
 
@@ -62,7 +62,7 @@ trait ManagesUserAccounts
 
     protected function deleteUserAccount(?User $user): void
     {
-        if (!$user) {
+        if (! $user) {
             return;
         }
 

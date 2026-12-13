@@ -192,10 +192,10 @@ class FeeBillingService
                     now()->format('y'),
                     $academicYearId,
                     $student->id,
-                ) . '-S' . $student->semester;
+                ).'-S'.$student->semester;
 
                 if (Fee::withTrashed()->where('fee_code', $feeCode)->exists()) {
-                    $feeCode .= '-' . Str::upper(Str::random(4));
+                    $feeCode .= '-'.Str::upper(Str::random(4));
                 }
 
                 Fee::query()->create([
@@ -239,7 +239,7 @@ class FeeBillingService
         $totalAmount = (int) $fee->total_amount;
 
         $isFirstInstallment = $paidAmount === 0;
-        $mustPayFull = !$allowInstallment || ($successCount + 1 >= $maxInstallments);
+        $mustPayFull = ! $allowInstallment || ($successCount + 1 >= $maxInstallments);
         $minDpAmount = min(
             $remainingAmount,
             (int) ceil($totalAmount * (int) $setting->min_first_installment_percent / 100),
@@ -269,7 +269,7 @@ class FeeBillingService
             'min_installment_amount' => $minInstallmentAmount,
             'min_payable_amount' => $minPayable,
             'remaining_amount' => $remainingAmount,
-            'can_pay' => $remainingAmount > 0 && !$hasPending && $successCount < $maxInstallments,
+            'can_pay' => $remainingAmount > 0 && ! $hasPending && $successCount < $maxInstallments,
         ];
     }
 
@@ -308,19 +308,19 @@ class FeeBillingService
 
             if ($amount <= 0 || $amount > (int) $lockedFee->remaining_amount) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Nominal pembayaran harus antara Rp 1 hingga sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                    'amount' => 'Nominal pembayaran harus antara Rp 1 hingga sisa tagihan ('.formatRupiah($lockedFee->remaining_amount).').',
                 ]);
             }
 
             if ($constraints['must_pay_full'] && $amount !== (int) $lockedFee->remaining_amount) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Pembayaran ini wajib melunasi seluruh sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                    'amount' => 'Pembayaran ini wajib melunasi seluruh sisa tagihan ('.formatRupiah($lockedFee->remaining_amount).').',
                 ]);
             }
 
             if ((int) $lockedFee->paid_amount === 0 && $amount < $constraints['min_dp_amount']) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Pembayaran pertama minimal sebesar ' . $constraints['min_first_installment_percent'] . '% (' . formatRupiah($constraints['min_dp_amount']) . ').',
+                    'amount' => 'Pembayaran pertama minimal sebesar '.$constraints['min_first_installment_percent'].'% ('.formatRupiah($constraints['min_dp_amount']).').',
                 ]);
             }
 
@@ -330,12 +330,12 @@ class FeeBillingService
                 && $amount < $constraints['min_installment_amount']
             ) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Minimal cicilan per transaksi adalah ' . formatRupiah($constraints['min_installment_amount']) . '.',
+                    'amount' => 'Minimal cicilan per transaksi adalah '.formatRupiah($constraints['min_installment_amount']).'.',
                 ]);
             }
 
             $installmentNumber = $constraints['success_count'] + 1;
-            $orderId = 'UKT-' . $lockedFee->id . '-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
+            $orderId = 'UKT-'.$lockedFee->id.'-'.now()->format('YmdHis').'-'.Str::upper(Str::random(5));
 
             $installment = FeeInstallment::query()->create([
                 'fee_id' => $lockedFee->id,
@@ -362,7 +362,7 @@ class FeeBillingService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (!$lockedInstallment->fee || (int) $lockedInstallment->fee->student_id !== (int) $student->id) {
+            if (! $lockedInstallment->fee || (int) $lockedInstallment->fee->student_id !== (int) $student->id) {
                 abort(403, 'Anda tidak berhak membatalkan transaksi ini.');
             }
 
@@ -453,18 +453,18 @@ class FeeBillingService
 
             if ($amount <= 0 || $amount > (int) $lockedFee->remaining_amount) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Nominal pembayaran harus antara Rp 1 hingga sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                    'amount' => 'Nominal pembayaran harus antara Rp 1 hingga sisa tagihan ('.formatRupiah($lockedFee->remaining_amount).').',
                 ]);
             }
 
             if ($constraints['must_pay_full'] && $amount !== (int) $lockedFee->remaining_amount) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Termin ini wajib melunasi seluruh sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                    'amount' => 'Termin ini wajib melunasi seluruh sisa tagihan ('.formatRupiah($lockedFee->remaining_amount).').',
                 ]);
             }
 
             $installmentNumber = $constraints['success_count'] + 1;
-            $orderId = 'MNL-' . $lockedFee->id . '-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
+            $orderId = 'MNL-'.$lockedFee->id.'-'.now()->format('YmdHis').'-'.Str::upper(Str::random(5));
 
             $installment = FeeInstallment::query()->create([
                 'fee_id' => $lockedFee->id,
@@ -504,7 +504,7 @@ class FeeBillingService
         $transactionStatus = (string) ($payload['transaction_status'] ?? '');
         $fraudStatus = isset($payload['fraud_status']) ? (string) $payload['fraud_status'] : null;
 
-        if (!$this->midtransService->verifySignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
+        if (! $this->midtransService->verifySignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
             Log::warning('Validasi signature webhook Midtrans gagal.', [
                 'order_id' => $orderId,
                 'status_code' => $statusCode,
@@ -518,7 +518,7 @@ class FeeBillingService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$installment) {
+            if (! $installment) {
                 abort(404, 'Transaksi cicilan tidak ditemukan.');
             }
 
@@ -554,7 +554,7 @@ class FeeBillingService
 
     public function syncTransactionStatus(FeeInstallment $installment, Student $student): string
     {
-        if (!$installment->fee || (int) $installment->fee->student_id !== (int) $student->id) {
+        if (! $installment->fee || (int) $installment->fee->student_id !== (int) $student->id) {
             abort(403, 'Akses ditolak.');
         }
 

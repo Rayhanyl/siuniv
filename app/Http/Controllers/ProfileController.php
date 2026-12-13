@@ -44,7 +44,7 @@ class ProfileController extends Controller
      */
     protected function resolveAcademicIdentity(mixed $user): ?array
     {
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 

@@ -1,10 +1,7 @@
 <?php
 
 use App\Enums\StudentStatus;
-use App\Models\AcademicYear;
 use App\Models\Attendance;
-use App\Models\Department;
-use App\Models\Faculty;
 use App\Models\Fee;
 use App\Models\FeeGroup;
 use App\Models\Schedule;

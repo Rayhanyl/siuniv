@@ -123,7 +123,7 @@ class AttendanceService
         $approvedSet = array_flip($approvedStudentIds);
 
         foreach ($items as $item) {
-            if (!isset($approvedSet[(int) $item['student_id']])) {
+            if (! isset($approvedSet[(int) $item['student_id']])) {
                 throw ValidationException::withMessages([
                     'attendances' => 'Terdapat mahasiswa yang belum memiliki KRS disetujui pada jadwal ini.',
                 ]);
@@ -154,7 +154,7 @@ class AttendanceService
      */
     public function getStudentAttendanceRecap(Student $student, ?AcademicYear $activeYear): Collection
     {
-        if (!$activeYear) {
+        if (! $activeYear) {
             return collect();
         }
 

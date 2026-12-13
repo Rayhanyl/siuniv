@@ -83,7 +83,7 @@ class FeeSettingController extends Controller
      */
     protected function normalizeInstallmentRules(array $data): array
     {
-        if (!($data['allow_installment'] ?? false)) {
+        if (! ($data['allow_installment'] ?? false)) {
             $data['max_installments'] = 1;
         }
 

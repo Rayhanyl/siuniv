@@ -27,7 +27,7 @@ class UniversityProfileController extends Controller
 
     public function update(UpdateUniversityProfileRequest $request): RedirectResponse
     {
-        $profile = UniversityProfile::query()->first() ?? new UniversityProfile();
+        $profile = UniversityProfile::query()->first() ?? new UniversityProfile;
 
         $data = $request->safe()->except(['logo', 'hero_image', 'rector_photo']);
         $profile->fill($data);

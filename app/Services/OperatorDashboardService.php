@@ -24,7 +24,7 @@ class OperatorDashboardService
      */
     public function getSummary(?Operator $operator, ?AcademicYear $activeYear): array
     {
-        if (!$operator) {
+        if (! $operator) {
             return ['kpis' => [], 'pending_study_plans' => [], 'recent_students' => []];
         }
 

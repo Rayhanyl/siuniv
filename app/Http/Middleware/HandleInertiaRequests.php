@@ -68,13 +68,13 @@ class HandleInertiaRequests extends Middleware
      */
     protected function resolveStudentFeeSummary(mixed $user): ?array
     {
-        if (!$user || !$user->hasRole('Student') || !$user->student) {
+        if (! $user || ! $user->hasRole('Student') || ! $user->student) {
             return null;
         }
 
         $activeYear = activeAcademicYear();
 
-        if (!$activeYear) {
+        if (! $activeYear) {
             return null;
         }
 
@@ -84,7 +84,7 @@ class HandleInertiaRequests extends Middleware
             ->where('semester', $user->student->semester)
             ->first();
 
-        if (!$fee) {
+        if (! $fee) {
             return [
                 'has_fee' => false,
                 'status' => FeeInvoiceStatus::UNPAID->value,

@@ -47,7 +47,7 @@ class ContactMessageController extends Controller
     public function toggleRead(ContactMessage $contactMessage): RedirectResponse
     {
         $contactMessage->update([
-            'is_read' => !$contactMessage->is_read,
+            'is_read' => ! $contactMessage->is_read,
         ]);
 
         flashMessage(

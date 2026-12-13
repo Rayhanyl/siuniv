@@ -104,7 +104,7 @@ class StudentController extends Controller
         $fromSemester = $request->integer('from_semester');
         $batch = $request->filled('batch') ? $request->integer('batch') : null;
 
-        if (!$operator || $fromSemester <= 0) {
+        if (! $operator || $fromSemester <= 0) {
             return response()->json(['eligible_count' => 0]);
         }
 

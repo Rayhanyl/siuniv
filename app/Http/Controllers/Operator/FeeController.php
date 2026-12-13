@@ -56,7 +56,7 @@ class FeeController extends Controller
         $operator = $this->currentOperator();
         $academicYearId = $request->integer('academic_year_id');
 
-        if (!$operator || $academicYearId <= 0) {
+        if (! $operator || $academicYearId <= 0) {
             return response()->json(['eligible_count' => 0]);
         }
 
@@ -163,7 +163,7 @@ class FeeController extends Controller
             $operator?->department_id,
         );
 
-        return Excel::download(new FeeRecapExport($fees), 'rekap-ukt-prodi-' . now()->format('Ymd-His') . '.' . $ext);
+        return Excel::download(new FeeRecapExport($fees), 'rekap-ukt-prodi-'.now()->format('Ymd-His').'.'.$ext);
     }
 
     public function receipt(Fee $fee): HttpResponse

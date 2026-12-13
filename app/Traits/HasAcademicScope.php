@@ -17,7 +17,7 @@ trait HasAcademicScope
     {
         $operator = $this->currentOperator();
 
-        if (!$operator) {
+        if (! $operator) {
             return $query->whereRaw('1 = 0');
         }
 
@@ -30,7 +30,7 @@ trait HasAcademicScope
     {
         $operator = $this->currentOperator();
 
-        if (!$operator) {
+        if (! $operator) {
             return false;
         }
 

@@ -98,7 +98,7 @@ class StudyPlanService
             ->orderByDesc('id')
             ->first();
 
-        if (!$latestResult) {
+        if (! $latestResult) {
             return 24;
         }
 
@@ -119,17 +119,17 @@ class StudyPlanService
         $reasons = [];
 
         $isStudentActive = $student->status === StudentStatus::ACTIVE;
-        if (!$isStudentActive) {
+        if (! $isStudentActive) {
             $reasons[] = 'Status akademik mahasiswa bukan Aktif.';
         }
 
         $hasActiveYear = $activeYear !== null;
-        if (!$hasActiveYear) {
+        if (! $hasActiveYear) {
             $reasons[] = 'Belum ada tahun akademik aktif.';
         }
 
         $isKrsOpen = (bool) ($activeYear?->is_krs_open ?? false);
-        if ($hasActiveYear && !$isKrsOpen) {
+        if ($hasActiveYear && ! $isKrsOpen) {
             $reasons[] = 'Masa pengisian KRS pada tahun akademik aktif sedang ditutup.';
         }
 
@@ -153,7 +153,7 @@ class StudyPlanService
             $hasPaidDp = $hasSuccessInstallment || $isPaidInvoice;
         }
 
-        if ($hasActiveYear && !$hasPaidDp) {
+        if ($hasActiveYear && ! $hasPaidDp) {
             $reasons[] = $fee
                 ? 'Minimal pembayaran DP / cicilan ke-1 UKT harus berstatus Sukses terlebih dahulu.'
                 : 'Tagihan UKT semester berjalan belum diterbitkan atau belum dibayar.';
@@ -176,7 +176,7 @@ class StudyPlanService
      */
     public function getAvailableSchedulesForStudent(Student $student, ?AcademicYear $activeYear): Collection
     {
-        if (!$activeYear) {
+        if (! $activeYear) {
             return collect();
         }
 
@@ -231,7 +231,7 @@ class StudyPlanService
             $activeYear = activeAcademicYear();
             $eligibility = $this->resolveEligibility($student, $activeYear);
 
-            if (!$eligibility['can_take_krs']) {
+            if (! $eligibility['can_take_krs']) {
                 throw ValidationException::withMessages([
                     'krs' => $eligibility['reasons'][0] ?? 'Anda belum memenuhi syarat pengajuan KRS.',
                 ]);

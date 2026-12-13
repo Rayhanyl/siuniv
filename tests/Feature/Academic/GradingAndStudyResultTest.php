@@ -2,7 +2,6 @@
 
 use App\Enums\ArticleStatus;
 use App\Enums\FeeInvoiceStatus;
-use App\Enums\FeeStatus;
 use App\Enums\GradingScope;
 use App\Enums\ScheduleDay;
 use App\Enums\StudyPlanStatus;
@@ -11,11 +10,9 @@ use App\Models\Article;
 use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\Fee;
 use App\Models\FeeGroup;
 use App\Models\Grade;
-use App\Models\GradeWeightConfig;
 use App\Models\Schedule;
 use App\Models\StudyPlan;
 use App\Models\StudyResult;

@@ -172,7 +172,7 @@ class StudyResultService
     {
         $schedule->loadMissing('academicYear');
 
-        if (!($schedule->academicYear?->is_grade_open ?? false)) {
+        if (! ($schedule->academicYear?->is_grade_open ?? false)) {
             throw ValidationException::withMessages([
                 'grade' => 'Periode input nilai pada tahun akademik ini sedang ditutup.',
             ]);
@@ -194,7 +194,7 @@ class StudyResultService
             ->pluck('category')
             ->first(fn ($c) => strcasecmp((string) $c, trim($category)) === 0);
 
-        if (!$matchedCategory) {
+        if (! $matchedCategory) {
             throw ValidationException::withMessages([
                 'category' => 'Kategori penilaian tidak terdaftar pada konfigurasi bobot mata kuliah ini.',
             ]);
@@ -202,7 +202,7 @@ class StudyResultService
 
         $approvedIds = array_flip($this->attendanceService->getApprovedStudents($schedule)->pluck('id')->all());
         foreach ($items as $item) {
-            if (!isset($approvedIds[(int) $item['student_id']])) {
+            if (! isset($approvedIds[(int) $item['student_id']])) {
                 throw ValidationException::withMessages([
                     'grades' => 'Terdapat mahasiswa yang belum terdaftar pada KRS disetujui jadwal ini.',
                 ]);
@@ -236,7 +236,7 @@ class StudyResultService
     {
         $schedule->loadMissing(['academicYear', 'course:id,code,name,credit']);
 
-        if (!($schedule->academicYear?->is_grade_open ?? false)) {
+        if (! ($schedule->academicYear?->is_grade_open ?? false)) {
             throw ValidationException::withMessages([
                 'grade' => 'Periode input nilai pada tahun akademik ini sedang ditutup.',
             ]);
@@ -260,7 +260,7 @@ class StudyResultService
                     ->where('student_id', $studentId)
                     ->exists();
 
-                if (!$hasGradeRow) {
+                if (! $hasGradeRow) {
                     Grade::query()->create([
                         'academic_year_id' => $schedule->academic_year_id,
                         'schedule_id' => $schedule->id,
@@ -370,7 +370,7 @@ class StudyResultService
             $weight = (float) $item->weight_of_value;
             $credit = (int) ($item->course?->credit ?? 0);
 
-            if (!isset($bestByCourse[$courseId]) || $weight > $bestByCourse[$courseId]['weight']) {
+            if (! isset($bestByCourse[$courseId]) || $weight > $bestByCourse[$courseId]['weight']) {
                 $bestByCourse[$courseId] = [
                     'weight' => $weight,
                     'credit' => $credit,

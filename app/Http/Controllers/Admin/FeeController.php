@@ -148,7 +148,7 @@ class FeeController extends Controller
         $ext = $format === 'xlsx' ? 'xlsx' : 'csv';
         $fees = $this->feeBillingService->listForExport($request);
 
-        return Excel::download(new FeeRecapExport($fees), 'rekap-ukt-' . now()->format('Ymd-His') . '.' . $ext);
+        return Excel::download(new FeeRecapExport($fees), 'rekap-ukt-'.now()->format('Ymd-His').'.'.$ext);
     }
 
     public function receipt(Fee $fee): HttpResponse

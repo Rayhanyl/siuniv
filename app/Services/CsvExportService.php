@@ -16,7 +16,7 @@ class CsvExportService
         $string = (string) ($value ?? '');
 
         if ($string !== '' && preg_match('/^[=+\-@\t\r]/', $string) === 1) {
-            return "'" . $string;
+            return "'".$string;
         }
 
         return $string;

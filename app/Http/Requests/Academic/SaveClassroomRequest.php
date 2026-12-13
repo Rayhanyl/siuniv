@@ -61,7 +61,7 @@ class SaveClassroomRequest extends FormRequest
                 ->where('faculty_id', $this->input('faculty_id'))
                 ->exists();
 
-            if (!$validDepartment) {
+            if (! $validDepartment) {
                 $validator->errors()->add('department_id', 'Program studi tidak termasuk dalam fakultas yang dipilih.');
             }
         });

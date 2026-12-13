@@ -60,7 +60,7 @@ class SaveOperatorRequest extends FormRequest
                 ->where('faculty_id', $this->input('faculty_id'))
                 ->exists();
 
-            if (!$validDept) {
+            if (! $validDept) {
                 $validator->errors()->add('department_id', 'Program studi tidak termasuk dalam fakultas yang dipilih.');
             }
         });

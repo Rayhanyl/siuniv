@@ -25,7 +25,7 @@ class GradingConfigResolver
             ->orderByRaw('CASE WHEN academic_year_id IS NULL THEN 1 ELSE 0 END')
             ->first();
 
-        if ($courseConfig && !empty($courseConfig->components)) {
+        if ($courseConfig && ! empty($courseConfig->components)) {
             return $courseConfig->components;
         }
 
@@ -38,7 +38,7 @@ class GradingConfigResolver
             ->orderByRaw('CASE WHEN academic_year_id IS NULL THEN 1 ELSE 0 END')
             ->first();
 
-        if ($departmentConfig && !empty($departmentConfig->components)) {
+        if ($departmentConfig && ! empty($departmentConfig->components)) {
             return $departmentConfig->components;
         }
 
@@ -50,7 +50,7 @@ class GradingConfigResolver
             ->orderByRaw('CASE WHEN academic_year_id IS NULL THEN 1 ELSE 0 END')
             ->first();
 
-        if ($globalConfig && !empty($globalConfig->components)) {
+        if ($globalConfig && ! empty($globalConfig->components)) {
             return $globalConfig->components;
         }
 
@@ -112,7 +112,7 @@ class GradingConfigResolver
         return [
             'letter' => $fallbackLetter,
             'weight_of_value' => getWeightValue($fallbackLetter),
-            'is_passing' => !in_array($fallbackLetter, ['D', 'E'], true),
+            'is_passing' => ! in_array($fallbackLetter, ['D', 'E'], true),
         ];
     }
 }

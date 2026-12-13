@@ -77,13 +77,13 @@ class AcademicYearController extends Controller
         $data = $request->validated();
         $data['slug'] = $this->generateUniqueSlug("{$data['name']}-{$data['semester']}", $academicYear->id);
 
-        if ($academicYear->is_active && !$data['is_active']) {
+        if ($academicYear->is_active && ! $data['is_active']) {
             $otherActiveExists = AcademicYear::query()
                 ->where('id', '!=', $academicYear->id)
                 ->where('is_active', true)
                 ->exists();
 
-            if (!$otherActiveExists) {
+            if (! $otherActiveExists) {
                 throw ValidationException::withMessages([
                     'is_active' => 'Tidak dapat menonaktifkan satu-satunya tahun akademik aktif. Aktifkan tahun akademik lain terlebih dahulu.',
                 ]);
