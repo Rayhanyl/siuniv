@@ -6,6 +6,7 @@ use App\Enums\FeeInvoiceStatus;
 use App\Exports\FeeRecapExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Academic\GenerateFeesRequest;
+use App\Http\Requests\Academic\RecordManualPaymentRequest;
 use App\Http\Requests\Academic\VerifyInstallmentRequest;
 use App\Models\AcademicYear;
 use App\Models\Fee;
@@ -108,8 +109,26 @@ class FeeController extends Controller
         return Inertia::render('Operator/Fees/Show', [
             'fee' => $fee,
             'setting' => $setting,
+            'constraints' => $this->feeBillingService->computePaymentConstraints($fee, $setting),
             'lockedScope' => $this->lockedScopePayload(),
         ]);
+    }
+
+    public function recordManual(RecordManualPaymentRequest $request, Fee $fee): RedirectResponse
+    {
+        $this->authorize('verify', $fee);
+        $data = $request->validated();
+
+        $this->feeBillingService->recordManualPayment(
+            $fee,
+            (int) $data['amount'],
+            $request->user(),
+            $data['payment_method'] ?? 'manual',
+        );
+
+        flashMessage('Pembayaran manual UKT berhasil dicatat dan diverifikasi.');
+
+        return redirect()->route('operator.fees.show', $fee->id);
     }
 
     public function verifyInstallment(

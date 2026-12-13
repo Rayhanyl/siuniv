@@ -3,7 +3,16 @@ import DataTable from '@/Components/shared/DataTable';
 import DataTableToolbar from '@/Components/shared/DataTableToolbar';
 import PageHeader from '@/Components/shared/PageHeader';
 import { TableSkeleton } from '@/Components/shared/PageSkeletons';
+import StatusBadge from '@/Components/shared/StatusBadge';
 import { Button } from '@/Components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 import {
     Select,
     SelectContent,
@@ -15,7 +24,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { formatTime } from '@/lib/formatters';
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Download, Pencil, Plus, Trash2, Unlock } from 'lucide-react';
 import { useState } from 'react';
 
 export default function SchedulesManager({
@@ -28,7 +37,9 @@ export default function SchedulesManager({
     dayOptions = [],
 }) {
     const [deleteTarget, setDeleteTarget] = useState(null);
+    const [unlockTarget, setUnlockTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [unlocking, setUnlocking] = useState(false);
 
     const { filters: tableFilters, updateFilter, toggleSort, resetFilters } =
         useTableFilters({
@@ -55,6 +66,24 @@ export default function SchedulesManager({
                 setDeleteTarget(null);
             },
         });
+    };
+
+    const handleConfirmUnlock = () => {
+        if (!unlockTarget) {
+            return;
+        }
+        setUnlocking(true);
+        router.patch(
+            route(`${routePrefix}.grades.unlock`, unlockTarget.id),
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => {
+                    setUnlocking(false);
+                    setUnlockTarget(null);
+                },
+            },
+        );
     };
 
     const columns = [
@@ -114,9 +143,14 @@ export default function SchedulesManager({
             sortable: true,
             label: 'Kuota KRS',
             render: (row) => (
-                <span className="text-xs font-semibold text-navy-900">
-                    {row.approved_participants_count ?? 0} / {row.quota}
-                </span>
+                <div className="flex flex-col items-start gap-1">
+                    <span className="text-xs font-semibold text-navy-900">
+                        {row.approved_participants_count ?? 0} / {row.quota}
+                    </span>
+                    {Number(row.locked_grades_count || 0) > 0 && (
+                        <StatusBadge status="Approve" label="Nilai Terkunci" />
+                    )}
+                </div>
             ),
         },
         {
@@ -126,6 +160,75 @@ export default function SchedulesManager({
             cellClassName: 'text-right',
             render: (row) => (
                 <div className="flex justify-end gap-1.5">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button size="sm" variant="outline" className="h-8 gap-1 text-xs">
+                                <Download className="h-3.5 w-3.5" /> Rekap
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel className="text-xs">Rekap Presensi</DropdownMenuLabel>
+                            <DropdownMenuItem asChild>
+                                <a
+                                    href={route(`${routePrefix}.schedules.recap-attendance`, {
+                                        schedule: row.id,
+                                        format: 'pdf',
+                                    })}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Presensi (PDF)
+                                </a>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                                <a
+                                    href={route(`${routePrefix}.schedules.recap-attendance`, {
+                                        schedule: row.id,
+                                        format: 'xlsx',
+                                    })}
+                                >
+                                    Presensi (Excel .xlsx)
+                                </a>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuLabel className="text-xs">Rekap Nilai Akhir</DropdownMenuLabel>
+                            <DropdownMenuItem asChild>
+                                <a
+                                    href={route(`${routePrefix}.schedules.recap-grades`, {
+                                        schedule: row.id,
+                                        format: 'pdf',
+                                    })}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Nilai (PDF)
+                                </a>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                                <a
+                                    href={route(`${routePrefix}.schedules.recap-grades`, {
+                                        schedule: row.id,
+                                        format: 'xlsx',
+                                    })}
+                                >
+                                    Nilai (Excel .xlsx)
+                                </a>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    {Number(row.locked_grades_count || 0) > 0 && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-8 gap-1 border-amber-300 bg-amber-50 text-xs text-amber-800 hover:bg-amber-100"
+                            onClick={() => setUnlockTarget(row)}
+                        >
+                            <Unlock className="h-3.5 w-3.5" /> Buka Kunci
+                        </Button>
+                    )}
+
                     <Button asChild size="sm" variant="outline" className="h-8 gap-1 text-xs">
                         <Link href={route(`${routePrefix}.schedules.edit`, row.id)}>
                             <Pencil className="h-3.5 w-3.5" /> Edit
@@ -272,6 +375,16 @@ export default function SchedulesManager({
                 variant="destructive"
                 processing={deleting}
                 onConfirm={handleConfirmDelete}
+            />
+
+            <ConfirmDialog
+                open={Boolean(unlockTarget)}
+                onOpenChange={(open) => !open && setUnlockTarget(null)}
+                title="Buka Kunci Nilai Kelas?"
+                description={`Finalisasi nilai pada kelas "${unlockTarget?.course?.name}" (${unlockTarget?.classroom?.name}) akan dibuka kembali agar dosen dapat memperbarui nilai.`}
+                confirmLabel="Ya, Buka Kunci"
+                processing={unlocking}
+                onConfirm={handleConfirmUnlock}
             />
         </AuthenticatedLayout>
     );

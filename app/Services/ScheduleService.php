@@ -38,6 +38,7 @@ class ScheduleService
             ])
             ->withCount([
                 'studyPlans as approved_participants_count' => fn ($q) => $q->where('status', StudyPlanStatus::APPROVED->value),
+                'grades as locked_grades_count' => fn ($q) => $q->where('is_locked', true),
             ]);
 
         if ($facultyId) {

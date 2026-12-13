@@ -2,13 +2,18 @@
 
 use App\Enums\StudentStatus;
 use App\Models\AcademicYear;
+use App\Models\Attendance;
 use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Fee;
 use App\Models\FeeGroup;
+use App\Models\Schedule;
 use App\Models\Student;
+use App\Models\StudyPlan;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoActivitySeeder;
+use Illuminate\Support\Facades\Log;
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
@@ -114,4 +119,26 @@ test('midtrans finish redirect query spoofing cannot mark tuition paid and opera
     $createdUser = User::query()->where('email', 'spoof-role@akadema.ac.id')->firstOrFail();
     expect($createdUser->hasRole('Admin'))->toBeFalse();
     expect($createdUser->hasRole('Student'))->toBeTrue();
+});
+
+test('failed midtrans signature logs security warning and optional DemoActivitySeeder populates realistic academic demo data', function () {
+    Log::spy();
+    config()->set('midtrans.server_key', 'SB-Mid-server-audit');
+
+    $this->postJson(route('webhooks.midtrans'), [
+        'order_id' => 'ORD-BAD-SIG',
+        'status_code' => '200',
+        'gross_amount' => '100000.00',
+        'signature_key' => 'tampered-sig',
+        'transaction_status' => 'settlement',
+    ])->assertForbidden();
+
+    Log::shouldHaveReceived('warning')->once();
+
+    $this->seed(DemoActivitySeeder::class);
+
+    expect(Schedule::query()->count())->toBe(3);
+    expect(StudyPlan::query()->count())->toBe(1);
+    expect(Fee::query()->count())->toBe(1);
+    expect(Attendance::query()->count())->toBe(1);
 });

@@ -41,6 +41,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhooks/midtrans',
         ]);
+
+        if ($trustedProxies = env('TRUSTED_PROXIES')) {
+            $proxies = $trustedProxies === '*'
+                ? '*'
+                : array_map('trim', explode(',', $trustedProxies));
+            $middleware->trustProxies(at: $proxies);
+        }
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {

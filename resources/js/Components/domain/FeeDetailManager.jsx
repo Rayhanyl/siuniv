@@ -1,19 +1,26 @@
 import FeeInstallmentHistory from '@/Components/domain/FeeInstallmentHistory';
 import FeeSummaryCard from '@/Components/domain/FeeSummaryCard';
+import RecordManualPaymentModal from '@/Components/domain/RecordManualPaymentModal';
 import PageHeader from '@/Components/shared/PageHeader';
 import { FormSkeleton } from '@/Components/shared/PageSkeletons';
 import { Button } from '@/Components/ui/button';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { formatRupiah } from '@/lib/formatters';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Banknote } from 'lucide-react';
+import { useState } from 'react';
 
 export default function FeeDetailManager({
     routePrefix = 'admin',
     lockedScope = null,
     fee,
     setting,
+    constraints = {},
 }) {
+    const [manualOpen, setManualOpen] = useState(false);
+    const canRecordManual =
+        Number(fee.remaining_amount || 0) > 0 && !constraints.has_pending;
+
     return (
         <AuthenticatedLayout
             header={<h2 className="text-lg font-bold text-navy-950">Detail Tagihan UKT</h2>}
@@ -29,13 +36,25 @@ export default function FeeDetailManager({
                                 : 'Keuangan Akademik'
                         }
                         title={`Rincian Tagihan ${fee.fee_code}`}
-                        description="Kelola status cicilan tertunda atau unduh bukti kwitansi tagihan UKT mahasiswa."
+                        description="Kelola status cicilan tertunda, catat pembayaran loket manual, atau unduh kwitansi UKT."
                         actions={
-                            <Button asChild variant="outline" size="sm" className="gap-1.5">
-                                <Link href={route(`${routePrefix}.fees.index`)}>
-                                    <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar
-                                </Link>
-                            </Button>
+                            <div className="flex flex-wrap gap-2">
+                                {canRecordManual && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => setManualOpen(true)}
+                                        className="gap-1.5 bg-navy-900 text-white hover:bg-navy-800"
+                                    >
+                                        <Banknote className="h-4 w-4" /> Catat Pembayaran Manual
+                                    </Button>
+                                )}
+                                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                                    <Link href={route(`${routePrefix}.fees.index`)}>
+                                        <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar
+                                    </Link>
+                                </Button>
+                            </div>
                         }
                     />
 
@@ -57,6 +76,14 @@ export default function FeeDetailManager({
                     />
                 </div>
             </div>
+
+            <RecordManualPaymentModal
+                open={manualOpen}
+                onOpenChange={setManualOpen}
+                routePrefix={routePrefix}
+                fee={fee}
+                constraints={constraints}
+            />
         </AuthenticatedLayout>
     );
 }

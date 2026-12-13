@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -402,7 +403,89 @@ class FeeBillingService
                 ]);
             }
 
+            Log::info('Verifikasi pembayaran manual cicilan UKT.', [
+                'fee_id' => $lockedFee->id,
+                'installment_id' => $lockedInstallment->id,
+                'status' => $targetStatus,
+                'verified_by' => $verifier->id,
+            ]);
+
             return $lockedInstallment->fresh();
+        });
+    }
+
+    public function recordManualPayment(
+        Fee $fee,
+        int $amount,
+        User $staff,
+        string $paymentMethod = 'manual',
+    ): FeeInstallment {
+        return DB::transaction(function () use ($fee, $amount, $staff, $paymentMethod) {
+            $lockedFee = Fee::query()
+                ->with('student:id,department_id')
+                ->whereKey($fee->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((int) $lockedFee->remaining_amount <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Tagihan UKT ini sudah berstatus Lunas.',
+                ]);
+            }
+
+            $setting = $this->resolveFeeSetting(
+                $lockedFee->academic_year_id,
+                $lockedFee->student?->department_id,
+            );
+            $constraints = $this->computePaymentConstraints($lockedFee, $setting);
+
+            if ($constraints['has_pending']) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Masih ada transaksi Tertunda. Verifikasi atau batalkan transaksi tersebut terlebih dahulu.',
+                ]);
+            }
+
+            if ($constraints['success_count'] >= $constraints['max_installments']) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Batas maksimal jumlah cicilan telah tercapai.',
+                ]);
+            }
+
+            if ($amount <= 0 || $amount > (int) $lockedFee->remaining_amount) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Nominal pembayaran harus antara Rp 1 hingga sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                ]);
+            }
+
+            if ($constraints['must_pay_full'] && $amount !== (int) $lockedFee->remaining_amount) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Termin ini wajib melunasi seluruh sisa tagihan (' . formatRupiah($lockedFee->remaining_amount) . ').',
+                ]);
+            }
+
+            $installmentNumber = $constraints['success_count'] + 1;
+            $orderId = 'MNL-' . $lockedFee->id . '-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
+
+            $installment = FeeInstallment::query()->create([
+                'fee_id' => $lockedFee->id,
+                'installment_number' => $installmentNumber,
+                'order_id' => $orderId,
+                'amount' => $amount,
+                'status' => FeeStatus::PENDING->value,
+                'payment_method' => $paymentMethod,
+            ]);
+
+            $this->applySuccessfulPayment($lockedFee, $installment, $staff->id, $paymentMethod);
+
+            Log::info('Pencatatan pembayaran manual UKT di loket/staf.', [
+                'fee_id' => $lockedFee->id,
+                'installment_id' => $installment->id,
+                'amount' => $amount,
+                'payment_method' => $paymentMethod,
+                'verified_by' => $staff->id,
+            ]);
+
+            return $installment->fresh();
         });
     }
 
@@ -422,6 +505,10 @@ class FeeBillingService
         $fraudStatus = isset($payload['fraud_status']) ? (string) $payload['fraud_status'] : null;
 
         if (!$this->midtransService->verifySignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
+            Log::warning('Validasi signature webhook Midtrans gagal.', [
+                'order_id' => $orderId,
+                'status_code' => $statusCode,
+            ]);
             abort(403, 'Signature Midtrans tidak valid.');
         }
 

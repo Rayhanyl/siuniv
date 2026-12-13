@@ -328,3 +328,77 @@ test('anti-idor blocks cross-department fee access, sanitizes csv exports agains
     expect($pdfResponse->headers->get('content-type'))->toContain('application/pdf');
     expect(substr($pdfResponse->getContent(), 0, 4))->toBe('%PDF');
 });
+
+test('operator and admin can record manual counter payment with audit trail and anti-idor scoping', function () {
+    $operatorUser = User::query()->where('email', 'operator@akadema.ac.id')->firstOrFail();
+    $operator = $operatorUser->operator;
+    $activeYear = activeAcademicYear();
+    $feeGroup = FeeGroup::query()->firstOrFail();
+
+    $ownStudent = Student::query()
+        ->where('department_id', $operator->department_id)
+        ->firstOrFail();
+
+    $ownFee = Fee::query()->create([
+        'fee_code' => 'UKT-MANUAL-001',
+        'student_id' => $ownStudent->id,
+        'fee_group_id' => $feeGroup->id,
+        'academic_year_id' => $activeYear->id,
+        'semester' => $ownStudent->semester,
+        'total_amount' => 3000000,
+        'paid_amount' => 0,
+        'remaining_amount' => 3000000,
+        'status' => FeeInvoiceStatus::UNPAID->value,
+    ]);
+
+    $otherDept = Department::query()->where('id', '!=', $operator->department_id)->firstOrFail();
+    $otherUser = User::factory()->create(['email' => 'foreign-manual-ukt@akadema.ac.id']);
+    $otherUser->assignRole('Student');
+    $otherStudent = Student::query()->create([
+        'user_id' => $otherUser->id,
+        'faculty_id' => $otherDept->faculty_id,
+        'department_id' => $otherDept->id,
+        'fee_group_id' => $feeGroup->id,
+        'student_number' => '2026990888',
+        'semester' => 1,
+        'batch' => 2026,
+        'status' => StudentStatus::ACTIVE->value,
+    ]);
+    $foreignFee = Fee::query()->create([
+        'fee_code' => 'UKT-MANUAL-FOREIGN',
+        'student_id' => $otherStudent->id,
+        'fee_group_id' => $feeGroup->id,
+        'academic_year_id' => $activeYear->id,
+        'semester' => 1,
+        'total_amount' => 3000000,
+        'paid_amount' => 0,
+        'remaining_amount' => 3000000,
+        'status' => FeeInvoiceStatus::UNPAID->value,
+    ]);
+
+    // Operator cannot record manual payment for another department
+    $this->actingAs($operatorUser)
+        ->post(route('operator.fees.manual-payment', $foreignFee->id), [
+            'amount' => 3000000,
+            'payment_method' => 'cash',
+        ])
+        ->assertForbidden();
+
+    // Operator can record manual payment for own department student
+    $this->actingAs($operatorUser)
+        ->post(route('operator.fees.manual-payment', $ownFee->id), [
+            'amount' => 3000000,
+            'payment_method' => 'cash',
+        ])
+        ->assertRedirect(route('operator.fees.show', $ownFee->id));
+
+    $ownFee->refresh();
+    expect($ownFee->paid_amount)->toBe(3000000);
+    expect($ownFee->remaining_amount)->toBe(0);
+    expect($ownFee->status)->toBe(FeeInvoiceStatus::PAID);
+
+    $installment = FeeInstallment::query()->where('fee_id', $ownFee->id)->firstOrFail();
+    expect($installment->status)->toBe(FeeStatus::SUCCESS);
+    expect($installment->payment_method)->toBe('cash');
+    expect($installment->verified_by)->toBe($operatorUser->id);
+});

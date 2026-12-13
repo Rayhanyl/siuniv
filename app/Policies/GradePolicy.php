@@ -34,6 +34,12 @@ class GradePolicy
             && (int) $schedule->department_id === (int) $user->operator->department_id;
     }
 
+    public function exportSchedule(User $user, Schedule $schedule): bool
+    {
+        return $this->unlockSchedule($user, $schedule)
+            || $this->manageSchedule($user, $schedule);
+    }
+
     public function view(User $user, Grade $grade): bool
     {
         if ($user->hasRole('Admin')) {

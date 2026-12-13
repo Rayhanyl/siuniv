@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Academic\GradeUnlockController;
+use App\Http\Controllers\Academic\ScheduleRecapController;
 use App\Http\Controllers\Operator\ClassroomController;
 use App\Http\Controllers\Operator\CourseController;
 use App\Http\Controllers\Operator\DashboardController;
@@ -22,6 +23,10 @@ Route::prefix('operator')
         Route::resource('classrooms', ClassroomController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('courses', CourseController::class)->except(['show']);
         Route::resource('schedules', ScheduleController::class)->except(['show']);
+        Route::get('schedules/{schedule}/recap/attendance', [ScheduleRecapController::class, 'attendance'])
+            ->name('schedules.recap-attendance');
+        Route::get('schedules/{schedule}/recap/grades', [ScheduleRecapController::class, 'grades'])
+            ->name('schedules.recap-grades');
         Route::resource('teachers', TeacherController::class)->except(['show']);
         Route::get('students/promote/preview', [StudentController::class, 'previewPromotion'])
             ->name('students.promote-preview');
@@ -48,6 +53,7 @@ Route::prefix('operator')
                 Route::get('/export', [FeeController::class, 'export'])->name('export');
                 Route::get('/{fee}', [FeeController::class, 'show'])->name('show');
                 Route::get('/{fee}/receipt', [FeeController::class, 'receipt'])->name('receipt');
+                Route::post('/{fee}/manual-payment', [FeeController::class, 'recordManual'])->name('manual-payment');
                 Route::patch('/{fee}/installments/{installment}/verify', [FeeController::class, 'verifyInstallment'])->name('verify');
             });
 

@@ -6,6 +6,12 @@ import { TableSkeleton } from '@/Components/shared/PageSkeletons';
 import StatusBadge from '@/Components/shared/StatusBadge';
 import { Button } from '@/Components/ui/button';
 import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
+import {
     Select,
     SelectContent,
     SelectItem,
@@ -43,13 +49,12 @@ export default function FeesManager({
             tableFilters.status,
     );
 
-    const exportHref = route(`${routePrefix}.fees.export`, {
+    const exportParams = {
         ...(tableFilters.search ? { search: tableFilters.search } : {}),
         ...(tableFilters.department_id ? { department_id: tableFilters.department_id } : {}),
         ...(tableFilters.academic_year_id ? { academic_year_id: tableFilters.academic_year_id } : {}),
         ...(tableFilters.status ? { status: tableFilters.status } : {}),
-        format: 'csv',
-    });
+    };
 
     const columns = [
         {
@@ -237,11 +242,35 @@ export default function FeesManager({
                         }
                         actions={
                             <div className="flex flex-wrap gap-2">
-                                <Button asChild variant="outline" className="gap-1.5">
-                                    <a href={exportHref}>
-                                        <Download className="h-4 w-4" /> Ekspor CSV
-                                    </a>
-                                </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" className="gap-1.5">
+                                            <Download className="h-4 w-4" /> Ekspor Rekap
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem asChild>
+                                            <a
+                                                href={route(`${routePrefix}.fees.export`, {
+                                                    ...exportParams,
+                                                    format: 'csv',
+                                                })}
+                                            >
+                                                Unduh CSV (.csv)
+                                            </a>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem asChild>
+                                            <a
+                                                href={route(`${routePrefix}.fees.export`, {
+                                                    ...exportParams,
+                                                    format: 'xlsx',
+                                                })}
+                                            >
+                                                Unduh Excel (.xlsx)
+                                            </a>
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                                 <Button
                                     type="button"
                                     onClick={() => setGenerateOpen(true)}

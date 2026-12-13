@@ -120,7 +120,17 @@ export default function Manage({ schedule, sheet = {} }) {
                                             format: 'csv',
                                         })}
                                     >
-                                        <Download className="h-4 w-4" /> Ekspor CSV
+                                        <Download className="h-4 w-4" /> CSV
+                                    </a>
+                                </Button>
+                                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                                    <a
+                                        href={route('teacher.grades.export', {
+                                            schedule: schedule.id,
+                                            format: 'xlsx',
+                                        })}
+                                    >
+                                        <Download className="h-4 w-4" /> Excel (.xlsx)
                                     </a>
                                 </Button>
                                 <Button asChild variant="outline" size="sm" className="gap-1.5">

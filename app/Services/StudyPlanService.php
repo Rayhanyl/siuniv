@@ -18,6 +18,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class StudyPlanService
@@ -393,6 +394,12 @@ class StudyPlanService
                 'notes' => $status === StudyPlanStatus::APPROVED->value ? null : $notes,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
+            ]);
+
+            Log::info('Review pengajuan KRS selesai.', [
+                'study_plan_id' => $lockedPlan->id,
+                'status' => $status,
+                'reviewed_by' => $reviewer->id,
             ]);
 
             return $lockedPlan->fresh();

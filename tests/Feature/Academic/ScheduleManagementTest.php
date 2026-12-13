@@ -360,4 +360,22 @@ test('schedule quota cannot be reduced below approved KRS participants and role 
             ->has('schedules', 1)
             ->where('enrolledScheduleIds', [$schedule->id])
         );
+
+    // Operator can download attendance & grade recaps for own department schedule, blocked for foreign schedule
+    $attPdf = $this->actingAs($operatorUser)
+        ->get(route('operator.schedules.recap-attendance', ['schedule' => $schedule->id, 'format' => 'pdf']))
+        ->assertOk();
+    expect(substr($attPdf->getContent(), 0, 4))->toBe('%PDF');
+
+    $gradeXlsx = $this->actingAs($operatorUser)
+        ->get(route('operator.schedules.recap-grades', ['schedule' => $schedule->id, 'format' => 'xlsx']))
+        ->assertOk();
+
+    $this->actingAs($operatorUser)
+        ->get(route('operator.schedules.recap-attendance', ['schedule' => $foreignSchedule->id, 'format' => 'pdf']))
+        ->assertForbidden();
+
+    $this->actingAs($operatorUser)
+        ->get(route('operator.schedules.recap-grades', ['schedule' => $foreignSchedule->id, 'format' => 'pdf']))
+        ->assertForbidden();
 });
