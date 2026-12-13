@@ -1,11 +1,14 @@
 import ErrorPageView from './Partials/ErrorPageView';
 
-export default function Forbidden() {
+export default function Forbidden({ message }) {
     return (
         <ErrorPageView
             code="403"
             title="Akses Ditolak"
-            description="Maaf, Anda tidak memiliki izin untuk mengakses halaman atau sumber daya ini."
+            description={
+                message ||
+                'Maaf, Anda tidak memiliki izin untuk mengakses halaman atau sumber daya ini.'
+            }
         />
     );
 }

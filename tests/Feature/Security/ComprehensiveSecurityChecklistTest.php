@@ -7,6 +7,7 @@ use App\Models\FeeGroup;
 use App\Models\Schedule;
 use App\Models\Student;
 use App\Models\StudyPlan;
+use App\Models\Teachers;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoActivitySeeder;
@@ -134,8 +135,12 @@ test('failed midtrans signature logs security warning and optional DemoActivityS
 
     $this->seed(DemoActivitySeeder::class);
 
-    expect(Schedule::query()->count())->toBe(3);
-    expect(StudyPlan::query()->count())->toBe(1);
-    expect(Fee::query()->count())->toBe(1);
-    expect(Attendance::query()->count())->toBe(1);
+    expect(User::role('Admin')->count())->toBeGreaterThanOrEqual(3);
+    expect(\App\Models\Operator::query()->count())->toBeGreaterThanOrEqual(12);
+    expect(Teachers::query()->count())->toBe(50);
+    expect(Student::query()->count())->toBe(900);
+    expect(Schedule::query()->count())->toBeGreaterThanOrEqual(30);
+    expect(StudyPlan::query()->count())->toBeGreaterThanOrEqual(500);
+    expect(Fee::query()->count())->toBeGreaterThanOrEqual(700);
+    expect(Attendance::query()->count())->toBeGreaterThanOrEqual(200);
 });

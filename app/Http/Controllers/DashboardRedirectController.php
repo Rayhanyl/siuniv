@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class DashboardRedirectController extends Controller
 {
-    public function __invoke(Request $request): RedirectResponse|Response
+    public function __invoke(Request $request): RedirectResponse
     {
         $user = $request->user();
 
@@ -29,6 +27,6 @@ class DashboardRedirectController extends Controller
             return redirect()->route('student.dashboard');
         }
 
-        return Inertia::render('Dashboard');
+        abort(403, 'Akun Anda belum memiliki peran aktif. Silakan hubungi administrator.');
     }
 }

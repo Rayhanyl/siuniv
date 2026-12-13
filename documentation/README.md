@@ -18,7 +18,8 @@ documentation/
 │   ├── 04-DATABASE.md              # Skema database AKADEMA, DBML code (dbdiagram.io) & ERD
 │   └── DESIGN.MD                   # Identitas merek AKADEMA, warna, tipografi, skeleton & aturan UI
 └── 03-guides/
-    └── 01-DEVELOPMENT-ROADMAP.md   # Panduan & checklist eksekusi development bertahap (Sprint 0–5)
+    ├── 01-DEVELOPMENT-ROADMAP.md        # Panduan & checklist eksekusi development bertahap (Sprint 0–5)
+    └── 02-DEPLOYMENT-AND-MAINTENANCE.md # Panduan deploy produksi, .env, & rencana pemeliharaan dependensi
 ```
 
 ---
@@ -34,6 +35,7 @@ documentation/
 | **5** | Teknis | [04-DATABASE.md](./02-technical/04-DATABASE.md) | 1.0 | Final Locked | Skema database lengkap **AKADEMA**, DBML code siap pakai untuk `dbdiagram.io`, diagram ERD Mermaid, dan daftar migrasi Sprint 0. |
 | **6** | Teknis | [DESIGN.MD](./02-technical/DESIGN.MD) | 1.0 | Final Locked | Sistem desain **AKADEMA** (Deep Navy + Gold/Amber), tipografi **Poppins**, arsitektur layout publik & portal, sistem loading **Skeleton**, dan aturan *Single-Action* anti-tombol berulang. |
 | **7** | Panduan | [01-DEVELOPMENT-ROADMAP.md](./03-guides/01-DEVELOPMENT-ROADMAP.md) | 1.0 | Active Guide | Status progres aktual & rencana eksekusi bertahap per sub-sprint (`Sprint 1B` s.d. `Sprint 5`) beserta *Definition of Done*. |
+| **8** | Panduan | [02-DEPLOYMENT-AND-MAINTENANCE.md](./03-guides/02-DEPLOYMENT-AND-MAINTENANCE.md) | 1.0 | Active Guide | Konfigurasi `.env` produksi, urutan perintah deployment, `akadema:check-readiness`, data simulasi, dan rencana upgrade dependensi. |
 
 ---
 
