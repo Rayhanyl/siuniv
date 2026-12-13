@@ -4,14 +4,25 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-test('profile page is displayed', function () {
-    $user = User::factory()->create();
+test('profile page is displayed with role identity metadata', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
+    $studentUser = User::query()->where('email', 'mahasiswa@akadema.ac.id')->firstOrFail();
 
-    $response->assertOk();
+    $this->actingAs($studentUser)
+        ->get('/profile')
+        ->assertOk()
+        ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->component('Profile/Edit')
+            ->where('auth.user.name', 'Nadia Putri Pratama')
+            ->where('auth.user.email', 'mahasiswa@akadema.ac.id')
+            ->where('auth.user.role_name', 'Student')
+            ->where('emailVerified', true)
+            ->where('identity.role', 'Student')
+            ->where('identity.identifier', '2026010001')
+            ->where('identity.faculty', 'Fakultas Teknik dan Informatika')
+            ->where('identity.department', 'Teknik Informatika')
+        );
 });
 
 test('profile information can be updated', function () {

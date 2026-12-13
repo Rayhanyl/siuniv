@@ -1,8 +1,8 @@
-# Dokumentasi Struktur Folder & Modularisasi Kode — SIUNIV
+# Dokumentasi Struktur Folder & Modularisasi Kode — AKADEMA (SIUNIV)
 
 **Versi Dokumen:** 1.2 (Final Locked)  
 **Tanggal:** 13 Desember 2026  
-**Referensi:** [PRD.md](../01-product/PRD.md) (v1.5), [02-SECURITY.md](./02-SECURITY.md) (v1.4), [03-VALIDATION.md](./03-VALIDATION.md) (v1.2)  
+**Referensi:** [PRD.md](../01-product/PRD.md) (v1.5), [02-SECURITY.md](./02-SECURITY.md) (v1.4), [03-VALIDATION.md](./03-VALIDATION.md) (v1.2), [04-DATABASE.md](./04-DATABASE.md) (v1.0), [DESIGN.MD](./DESIGN.MD) (v1.0)  
 
 ---
 
@@ -236,25 +236,27 @@ resources/js/
 ├── ssr.jsx
 ├── bootstrap.js
 ├── lib/
+│   ├── brand.js                # Identitas merek AKADEMA (name, subtitle, tagline, description)
 │   ├── utils.js                # Helper shadcn cn()
-│   ├── formatters.js           # formatRupiah(), formatDateID(), formatTime(), formatGPA()
+│   ├── formatters.js           # formatRupiah(), formatDateID(), formatNumberID(), storageUrl(), getInitials()
 │   ├── navigation.js           # Konfigurasi menu sidebar per role (Admin, Operator, Teacher, Student)
 │   └── validators.js           # validateImageFile(), hasTimeConflict(), sumWeights(), checkScaleGaps()
 ├── hooks/
 │   ├── use-toast.js
+│   ├── useInertiaLoading.js    # Tracking navigasi GET Inertia untuk Skeleton loading (SSR-safe)
 │   ├── useTableFilters.js      # Kelola state search, sort, filter, per_page via Inertia router.get
 │   └── useMidtransSnap.js      # Load Snap JS SDK & trigger window.snap.pay(snapToken)
 ├── Layouts/
-│   ├── GuestLayout.jsx         # Layout form Auth (Login, Reset Password)
-│   ├── PublicLayout.jsx        # Navbar publik + Footer dinamis profil kampus
-│   ├── AuthenticatedLayout.jsx # Shell utama portal SIAKAD (Sidebar, Topbar, Flash Toast)
+│   ├── GuestLayout.jsx         # Layout form Auth split-screen (Login, Reset Password, ForceChangePassword)
+│   ├── PublicLayout.jsx        # Navbar publik + Footer dinamis profil kampus + LandingSkeleton
+│   ├── AuthenticatedLayout.jsx # Shell utama portal SIAKAD (Sidebar, Topbar, Flash Toast, Skeleton)
 │   └── Partials/
 │       ├── PublicNavbar.jsx
 │       ├── PublicFooter.jsx
 │       ├── AppSidebar.jsx      # Render menu dari lib/navigation.js berdasarkan auth.user.role_name
 │       └── AppTopbar.jsx
 ├── Components/
-│   ├── ui/                     # Komponen shadcn/ui murni (jangan campur logika bisnis di sini)
+│   ├── ui/                     # Komponen shadcn/ui murni + skeleton.jsx
 │   ├── shared/                 # Komponen UI reusable lintas modul
 │   │   ├── ConfirmDialog.jsx   # Wrapper AlertDialog untuk aksi hapus/approve/reject/finalize
 │   │   ├── DataTable.jsx       # Tabel generic dengan kolom sortable & empty state otomatis
@@ -263,6 +265,7 @@ resources/js/
 │   │   ├── EmptyState.jsx
 │   │   ├── ImageUploadField.jsx # Input gambar dengan validasi client + preview
 │   │   ├── PageHeader.jsx
+│   │   ├── PageSkeletons.jsx   # DashboardSkeleton, TableSkeleton, FormSkeleton, AuthFormSkeleton, LandingSkeleton
 │   │   ├── StatCard.jsx
 │   │   └── StatusBadge.jsx     # Badge konsisten (Aktif, Cuti, Sukses, Tertunda, Approve, Reject)
 │   └── domain/                 # Komponen domain akademik & form shared lintas role (Admin/Operator/Teacher/Student)
@@ -273,7 +276,7 @@ resources/js/
 │       ├── GradeWeightEditor.jsx
 │       └── KrsScheduleTable.jsx
 └── Pages/
-    ├── Errors/                 # 403.jsx, 404.jsx, 500.jsx (Bahasa Indonesia)
+    ├── Errors/                 # 403.jsx, 404.jsx, 500.jsx + Partials/ErrorPageView.jsx (Bahasa Indonesia)
     ├── Auth/
     │   ├── ConfirmPassword.jsx
     │   ├── ForceChangePassword.jsx
@@ -283,13 +286,13 @@ resources/js/
     │   └── VerifyEmail.jsx
     ├── Profile/
     │   ├── Edit.jsx
-    │   └── Partials/           # UpdateProfileInformationForm.jsx, UpdatePasswordForm.jsx (tanpa Delete)
+    │   └── Partials/           # ProfileSummaryCard.jsx, UpdateProfileInformationForm.jsx, UpdatePasswordForm.jsx (tanpa Delete)
     ├── Public/
     │   ├── Home.jsx            # Merakit section dari Partials/
     │   ├── About.jsx
     │   ├── Admission.jsx       # Halaman /pmb
     │   ├── Contact.jsx
-    │   ├── Partials/           # HeroSection.jsx, StatsSection.jsx, FacultySection.jsx, TestimonialSection.jsx, ArticleSection.jsx, FaqAccordion.jsx
+    │   ├── Partials/           # HeroSection, StatsSection, RectorProfileSection, FacultySection, CampusLifeSection, TestimonialSection, ArticleSection, PmbBannerSection, FaqAccordion, PublicPageBanner
     │   ├── Programs/
     │   │   ├── Index.jsx
     │   │   └── Show.jsx
@@ -298,6 +301,7 @@ resources/js/
     │       └── Show.jsx
     ├── Admin/
     │   ├── Dashboard.jsx
+    │   ├── Partials/           # AdminWelcomeBanner, AdminChartsSection, AdminFacultyBreakdown, AdminModuleDirectory, AdminRecentActivity
     │   ├── Faculties/          # Index.jsx, Create.jsx, Edit.jsx, Partials/FacultyForm.jsx
     │   ├── Departments/        # Index.jsx, Create.jsx, Edit.jsx, Partials/DepartmentForm.jsx
     │   ├── AcademicYears/      # Index.jsx, Create.jsx, Edit.jsx, Partials/AcademicYearForm.jsx
@@ -359,3 +363,5 @@ resources/js/
    - Selalu gunakan prefix konsisten sesuai role (`admin.*`, `operator.*`, `teacher.*`, `student.*`, `public.*`, `webhooks.*`) sehingga pemanggilan `route(...)` via Ziggy di React selalu jelas dan tidak bertabrakan.
 5. **Satu Tanggung Jawab per Komponen/Class**:
    - Jika satu halaman React atau Controller melewati ~250 baris, pecah sub-bagian UI ke `Partials/` atau pindahkan logika query/kalkulasi ke `Service`/`Hook`.
+6. **Konsistensi Sistem Desain ([DESIGN.MD](./DESIGN.MD))**:
+   - Setiap halaman baru wajib menggunakan token warna `navy`/`gold` & font **Poppins**, menyertakan prop `skeleton` yang sesuai (`TableSkeleton` / `FormSkeleton` / `DashboardSkeleton`), dan menghindari tombol CTA berulang dengan fungsi atau teks yang sama pada satu halaman.

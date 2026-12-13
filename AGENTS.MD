@@ -1,6 +1,6 @@
-# AGENTS.MD — Panduan Kerja & Batasan AI untuk Proyek SIUNIV
+# AGENTS.MD — Panduan Kerja & Batasan AI untuk Proyek AKADEMA (SIUNIV)
 
-Dokumen ini mengikat seluruh agen AI yang bekerja di repositori **SIUNIV** (Sistem Informasi Universitas) agar setiap implementasi akurat, terstruktur, aman, bebas duplikasi, dan **tidak berhalusinasi**.
+Dokumen ini mengikat seluruh agen AI yang bekerja di repositori **AKADEMA** (*Sistem Informasi Akademik Terpadu*, sebelumnya **SIUNIV**) agar setiap implementasi akurat, terstruktur, aman, bebas duplikasi, dan **tidak berhalusinasi**.
 
 ---
 
@@ -13,6 +13,8 @@ Sebelum merancang, mengedit, atau membuat kode untuk fitur apa pun, **wajib memb
 3. [`documentation/02-technical/01-ARCHITECTURE.md`](./documentation/02-technical/01-ARCHITECTURE.md) (**v1.2 Final Locked**) — Struktur folder backend/frontend dan aturan modularisasi anti-duplikasi.
 4. [`documentation/02-technical/02-SECURITY.md`](./documentation/02-technical/02-SECURITY.md) (**v1.4 Final Locked**) — Kontrol keamanan wajib, anti-IDOR, Midtrans, upload, CSV, headers, dan security test checklist.
 5. [`documentation/02-technical/03-VALIDATION.md`](./documentation/02-technical/03-VALIDATION.md) (**v1.2 Final Locked**) — Spesifikasi validasi Backend (`FormRequest`) & Frontend (`useForm`).
+6. [`documentation/02-technical/04-DATABASE.md`](./documentation/02-technical/04-DATABASE.md) (**v1.0 Final Locked**) — Skema database, DBML code, dan ERD.
+7. [`documentation/02-technical/DESIGN.MD`](./documentation/02-technical/DESIGN.MD) (**v1.0 Final Locked**) — Identitas merek **AKADEMA**, palet Deep Navy + Gold/Amber, tipografi **Poppins**, **Skeleton Loading**, dan larangan tombol berulang.
 
 > **Aturan Keras:** Dilarang mengarang nama tabel, kolom, enum, route, alur bisnis, atau aturan validasi di luar dokumen di atas. Jika ada kebutuhan baru atau kontradiksi, konfirmasi ke pengguna dan perbarui dokumentasi terlebih dahulu.
 
@@ -61,7 +63,9 @@ Hal-hal berikut adalah **Out of Scope** untuk SIUNIV v1.x dan **dilarang dibuat 
 3. **Frontend (React + Inertia + Tailwind + shadcn/ui):**
    - **Modularitas Halaman ($\le 200–250$ baris):** Pecah section, tabel, filter, dan modal ke `Partials/`, `Components/shared/`, atau `Components/domain/`.
    - **Anti-Duplikasi Form:** Gunakan satu form bersama di `Components/domain/forms/` (dengan prop `routePrefix` & `lockedScope`) untuk modul yang sama antara `Admin` dan `Operator`, serta share komponen form antara `Create.jsx` dan `Edit.jsx`.
-   - **Gunakan UI Kit yang Ada:** Manfaatkan komponen di `resources/js/Components/ui/`, `<InputError />`, `ConfirmDialog` (`AlertDialog`), `StatusBadge`, `EmptyState`, dan toast `sonner`.
+   - **Gunakan UI Kit & Sistem Desain yang Ada (`DESIGN.MD`):** Manfaatkan komponen di `resources/js/Components/ui/`, `<InputError />`, `ConfirmDialog` (`AlertDialog`), `StatusBadge`, `EmptyState`, dan toast `sonner`, dengan identitas **AKADEMA** (`resources/js/lib/brand.js`), warna Deep Navy + Gold/Amber, serta font **Poppins**.
+   - **Wajib Skeleton Loading:** Gunakan `useInertiaLoading` dan preset di `resources/js/Components/shared/PageSkeletons.jsx` (`DashboardSkeleton`, `TableSkeleton`, `FormSkeleton`, `AuthFormSkeleton`, `LandingSkeleton`) untuk perpindahan halaman.
+   - **Hindari Tombol Berulang (Single-Action Rule):** Dilarang menampilkan beberapa tombol atau tautan CTA dengan fungsi, tujuan route, atau teks yang sama pada satu halaman/tampilan.
    - **Kompatibilitas SSR (`vite build --ssr`):** Jangan mengakses `window` atau `document` langsung di top-level modul; selalu bungkus di dalam `useEffect` atau cek `typeof window !== 'undefined'`.
    - **Upload Multipart saat Edit:** Form edit yang membawa input file wajib dikirim via Inertia `POST` dengan `_method: 'put'` / `'patch'` dan `forceFormData: true`.
 

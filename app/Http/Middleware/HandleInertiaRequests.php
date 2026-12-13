@@ -43,7 +43,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user ? new UserSingleResource($user) : null,
+                'user' => $user ? (new UserSingleResource($user))->resolve($request) : null,
             ],
             'flash_message' => fn () => [
                 'type' => $request->session()->get('type'),

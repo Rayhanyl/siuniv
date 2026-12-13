@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD) — SIUNIV (Sistem Informasi Universitas)
+# Product Requirements Document (PRD) — AKADEMA (SIUNIV)
 
 **Versi Dokumen:** 1.5 (Final Locked)  
 **Tanggal:** 13 Desember 2026  
@@ -9,7 +9,7 @@
 
 ## 1. Ringkasan Eksekutif & Tujuan Produk
 
-**SIUNIV** adalah aplikasi Sistem Informasi Akademik Universitas berbasis web yang mengelola siklus akademik dan administrasi kampus secara terpadu—mulai dari pengelolaan master data fakultas/prodi, tahun akademik, jadwal kuliah, pembayaran UKT, pengisian dan persetujuan KRS, pencatatan presensi, hingga penilaian dan penerbitan KHS/IPK.
+**AKADEMA** (sebelumnya **SIUNIV**) adalah aplikasi Sistem Informasi Akademik Terpadu berbasis web yang mengelola siklus akademik dan administrasi kampus secara terintegrasi—mulai dari pengelolaan master data fakultas/prodi, tahun akademik, jadwal kuliah, pembayaran UKT, pengisian dan persetujuan KRS, pencatatan presensi, hingga penilaian dan penerbitan KHS/IPK. Standar visual, warna, tipografi, dan pola loading diatur pada [DESIGN.MD](../02-technical/DESIGN.MD).
 
 ### Stack Teknologi
 - **Backend:** PHP `^8.2`, Laravel `^11.0`, Laravel Breeze, Laravel Sanctum, Spatie Laravel Permission `^6.25`, Barryvdh Laravel DomPDF `^3.1`, Maatwebsite Excel `^3.1`
@@ -315,7 +315,10 @@ Berdasarkan audit kode sumber saat ini, hal-hal berikut harus diselesaikan terle
 - **Integritas Data & Keamanan Pembayaran**:
   - Penghapusan data master (Fakultas, Prodi, Tahun Akademik, Golongan UKT, Kelas, Mata Kuliah) **wajib dicegah** apabila masih memiliki relasi anak aktif; entitas transaksi & civitas utama dilindungi dengan `SoftDeletes`.
   - Callback Midtrans wajib memverifikasi `signature_key` SHA-512 dan mencocokkan nominal tagihan sebelum mengubah status `Fee` menjadi `Sukses`.
-- **UX & Konsistensi UI**:
+- **UX & Konsistensi UI (Lihat [DESIGN.MD](../02-technical/DESIGN.MD))**:
+  - Identitas visual **AKADEMA** menggunakan palet **Deep Navy + Gold/Amber** dan tipografi **Poppins** secara konsisten pada portal publik maupun portal terotentikasi.
+  - Seluruh perpindahan halaman wajib menerapkan **Skeleton Loading** (`PageSkeletons` + `useInertiaLoading`).
+  - Terapkan **Single-Action Rule** (hindari penggunaan tombol/tautan CTA berulang dengan fungsi, tujuan, atau teks yang sama pada satu halaman).
   - Seluruh feedback aksi menggunakan `flashMessage()` (`MessageType`) yang ditampilkan melalui komponen toast (`sonner` / `toaster`).
   - Tabel data mendukung pencarian, filter, pengurutan, paginasi, dan **Empty State** yang jelas saat data kosong.
   - Aksi destruktif/penting (hapus data, reject KRS, finalisasi nilai, batalkan transaksi) wajib menggunakan konfirmasi `AlertDialog`.

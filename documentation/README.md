@@ -1,6 +1,6 @@
-# Dokumentasi Proyek — SIUNIV (Sistem Informasi Universitas)
+# Dokumentasi Proyek — AKADEMA (SIUNIV)
 
-Folder ini berisi seluruh spesifikasi produk, arsitektur kode, standar keamanan, dan aturan validasi yang menjadi acuan tunggal pengembangan **SIUNIV** (Laravel 11 + Inertia.js + React + Tailwind CSS + shadcn/ui + Midtrans Snap).
+Folder ini berisi seluruh spesifikasi produk, arsitektur kode, standar keamanan, aturan validasi, skema database, dan sistem desain yang menjadi acuan tunggal pengembangan **AKADEMA** (*Sistem Informasi Akademik Terpadu*, sebelumnya **SIUNIV** — Laravel 11 + Inertia.js + React + Tailwind CSS + shadcn/ui + Midtrans Snap).
 
 ---
 
@@ -14,7 +14,9 @@ documentation/
 └── 02-technical/
     ├── 01-ARCHITECTURE.md          # Struktur folder backend/frontend & aturan modularisasi
     ├── 02-SECURITY.md              # Arsitektur keamanan, anti-IDOR, Midtrans & test checklist
-    └── 03-VALIDATION.md            # Spesifikasi validasi backend (FormRequest) & frontend (useForm)
+    ├── 03-VALIDATION.md            # Spesifikasi validasi backend (FormRequest) & frontend (useForm)
+    ├── 04-DATABASE.md              # Skema database AKADEMA, DBML code (dbdiagram.io) & ERD
+    └── DESIGN.MD                   # Identitas merek AKADEMA, warna, tipografi, skeleton & aturan UI
 ```
 
 ---
@@ -27,6 +29,8 @@ documentation/
 | **2** | Teknis | [01-ARCHITECTURE.md](./02-technical/01-ARCHITECTURE.md) | 1.2 | Final Locked | Struktur folder Laravel (`routes/`, `Services/`, `Policies/`, `Controllers/`, `Requests/`) dan React (`Layouts/`, `Components/shared/`, `Components/domain/`, `Pages/`), serta aturan anti-duplikasi & performa Inertia. |
 | **3** | Teknis | [02-SECURITY.md](./02-technical/02-SECURITY.md) | 1.4 | Final Locked | Keamanan autentikasi/sesi, RBAC + anti-IDOR, keamanan cicilan & webhook Midtrans, CSV/URL/upload safety, security headers, `no-store` cache, dan 17+ checklist test Pest. |
 | **4** | Teknis | [03-VALIDATION.md](./02-technical/03-VALIDATION.md) | 1.2 | Final Locked | Dual-layer validation (Frontend React + Backend Laravel FormRequest & DB locking) untuk seluruh 9 modul beserta penanganan upload multipart Inertia (`_method`). |
+| **5** | Teknis | [04-DATABASE.md](./02-technical/04-DATABASE.md) | 1.0 | Final Locked | Skema database lengkap **AKADEMA**, DBML code siap pakai untuk `dbdiagram.io`, diagram ERD Mermaid, dan daftar migrasi Sprint 0. |
+| **6** | Teknis | [DESIGN.MD](./02-technical/DESIGN.MD) | 1.0 | Final Locked | Sistem desain **AKADEMA** (Deep Navy + Gold/Amber), tipografi **Poppins**, arsitektur layout publik & portal, sistem loading **Skeleton**, dan aturan *Single-Action* anti-tombol berulang. |
 
 ---
 
@@ -34,4 +38,4 @@ documentation/
 
 1. Setiap perubahan alur bisnis atau penambahan fitur baru wajib memperbarui [PRD.md](./01-product/PRD.md) terlebih dahulu, lalu menyesuaikan dokumen teknis terkait.
 2. Gunakan tautan relatif (`./` atau `../`) untuk referensi antardokumen di dalam folder `documentation/` agar tetap portabel di semua editor dan repositori Git.
-3. Dokumen lanjutan seperti skema database/ERD (`02-technical/04-DATABASE.md`) atau panduan deployment (`03-guides/DEPLOYMENT.md`) dapat ditambahkan mengikuti konvensi penomoran di atas.
+3. Dokumen panduan lanjutan seperti deployment (`03-guides/DEPLOYMENT.md`) atau panduan pengguna dapat ditambahkan mengikuti konvensi penomoran di atas.

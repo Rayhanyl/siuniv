@@ -1,9 +1,9 @@
-# Dokumen Keamanan Sistem (Security Architecture & Controls) — SIUNIV
+# Dokumen Keamanan Sistem (Security Architecture & Controls) — AKADEMA (SIUNIV)
 
 **Versi Dokumen:** 1.4 (Final Locked)  
 **Tanggal:** 13 Desember 2026  
 **Referensi PRD:** [PRD.md](../01-product/PRD.md) (v1.5 Final Locked)  
-**Target Aplikasi:** SIUNIV (Laravel 11 + Inertia.js + React + Midtrans Snap)
+**Target Aplikasi:** AKADEMA / SIUNIV (Laravel 11 + Inertia.js + React + Midtrans Snap)
 
 ---
 

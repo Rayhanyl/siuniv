@@ -1,4 +1,6 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import { AuthFormSkeleton } from '@/Components/shared/PageSkeletons';
+import { useInertiaLoading } from '@/hooks/useInertiaLoading';
 import { BRAND } from '@/lib/brand';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, BookOpenCheck, CreditCard, ShieldCheck } from 'lucide-react';
@@ -25,6 +27,8 @@ const HIGHLIGHTS = [
 ];
 
 export default function GuestLayout({ children, title, subtitle }) {
+    const isNavigating = useInertiaLoading();
+
     return (
         <div className="min-h-screen bg-background lg:grid lg:grid-cols-12">
             {/* Panel Identitas Brand (Desktop) */}
@@ -126,7 +130,7 @@ export default function GuestLayout({ children, title, subtitle }) {
                     )}
 
                     <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-navy-950/5 sm:p-8">
-                        {children}
+                        {isNavigating ? <AuthFormSkeleton /> : children}
                     </div>
                 </div>
 

@@ -1,15 +1,15 @@
-# Dokumentasi Validasi Backend & Frontend — SIUNIV
+# Dokumentasi Validasi Backend & Frontend — AKADEMA (SIUNIV)
 
 **Versi Dokumen:** 1.2 (Final Locked)  
 **Tanggal:** 13 Desember 2026  
-**Referensi:** [PRD.md](../01-product/PRD.md) (v1.5) & [02-SECURITY.md](./02-SECURITY.md) (v1.4)  
+**Referensi:** [PRD.md](../01-product/PRD.md) (v1.5), [02-SECURITY.md](./02-SECURITY.md) (v1.4), [DESIGN.MD](./DESIGN.MD) (v1.0)  
 **Bahasa Pesan Error:** Bahasa Indonesia penuh
 
 ---
 
 ## 1. Prinsip & Arsitektur Validasi
 
-SIUNIV menerapkan prinsip **Dual-Layer Validation**:
+AKADEMA (SIUNIV) menerapkan prinsip **Dual-Layer Validation**:
 
 1. **Frontend Validation (UX & Fast Feedback)**
    - Menggunakan Inertia `useForm` (`data`, `setData`, `errors`, `setError`, `clearErrors`, `processing`), atribut HTML5 dasar (`required`, `min`, `max`, `type="email"`), dan helper validator JavaScript sebelum `post`/`put`/`patch` dikirim.
