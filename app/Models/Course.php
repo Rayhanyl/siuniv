@@ -51,4 +51,9 @@ class Course extends Model
     {
         return $this->hasMany(Schedule::class);
     }
+
+    public function studyResultGrades(): HasMany
+    {
+        return $this->hasMany(StudyResultGrade::class);
+    }
 }

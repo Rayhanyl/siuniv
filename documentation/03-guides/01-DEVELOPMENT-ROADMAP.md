@@ -14,8 +14,8 @@ Dokumen ini memecah pengembangan **AKADEMA** menjadi tahapan kecil (*sub-sprint*
 | :--- | :--- | :---: | :--- |
 | **Sprint 0** | Fondasi Teknis, Keamanan, RBAC, Rebranding AKADEMA & Skeleton | **Selesai** | Migrasi (25 file), 6 seeder, Spatie Permission, middleware keamanan, profil, error pages, `DESIGN.MD`, dan `Sprint0FoundationTest` tersedia. |
 | **Sprint 1A** | Portal Publik (`/`, `/tentang`, `/program-studi`, `/pmb`, `/artikel`, `/kontak`) & Dashboard Admin | **Selesai** | `Public/*Controller`, `Admin/DashboardController`, `AdminDashboardService`, `LandingPortalTest`, `AdminDashboardTest` tersedia. |
-| **Sprint 1B** | Shared UI Kit (`DataTable`, `ConfirmDialog`, `ImageUploadField`) & CMS Admin | **Belum** | Fondasi tabel reusable & CRUD CMS (`UniversityProfile`, `Article`, `Testimonial`, `Faq`, `ContactMessage`). |
-| **Sprint 1C** | Master Data Akademik (Admin & Scope Prodi) | **Belum** | CRUD Fakultas, Prodi, Tahun Akademik, Kelas, Mata Kuliah, Golongan UKT, Aturan Cicilan, Konfigurasi Nilai. |
+| **Sprint 1B** | Shared UI Kit (`DataTable`, `ConfirmDialog`, `ImageUploadField`) & CMS Admin | **Selesai** | Shared table/form kit, CRUD CMS (`UniversityProfile`, `Article`, `Testimonial`, `Faq`, `ContactMessage`), & `CmsManagementTest` tersedia. |
+| **Sprint 1C** | Master Data Akademik (Admin & Scope Prodi) | **Selesai** | Policy, Service, CRUD Fakultas/Prodi/TA/Kelas/MK/UKT/Aturan Cicilan/Konfigurasi Nilai, `MasterAcademicTest`, `GradingConfigTest`. |
 | **Sprint 1D** | Manajemen Civitas, Operator, Naik Semester Massal & Dashboard Operator | **Belum** | CRUD Operator, Dosen, Mahasiswa, `StudentPromotionService`, serta `Operator\DashboardController`. |
 | **Sprint 2A** | Penjadwalan Kuliah & Deteksi Bentrok 3 Arah | **Belum** | `ScheduleConflictService`, CRUD Jadwal (Admin/Operator), jadwal mengajar Dosen, jadwal prodi/KRS Mahasiswa. |
 | **Sprint 2B** | Keuangan, Cicilan UKT, Midtrans Snap, Webhook, Kwitansi PDF & Export | **Belum** | `FeeBillingService`, `MidtransService`, `MidtransWebhookController`, `PdfExportService`, `FeeRecapExport`. |
