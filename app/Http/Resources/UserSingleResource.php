@@ -3,8 +3,8 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class UserSingleResource extends JsonResource
 {
@@ -19,14 +19,16 @@ class UserSingleResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'avatar' => $this->avatar ? Storage::url($this->avatar) : null,
+            'avatar' => $this->avatar ? Storage::disk('public')->url($this->avatar) : null,
+            'must_change_password' => (bool) $this->must_change_password,
             'roles' => $this->getRoleNames(),
             'role_name' => $this->getRoleNames()->first(),
-            'student' => $this->when($this->hasRole('Student'), [
+            'student' => $this->when($this->hasRole('Student'), fn () => [
                 'id' => $this->student?->id,
-                'student_number' => $this->student?->id,
-                'batch' => $this->student?->id,
-                'semester' => $this->student?->id,
+                'student_number' => $this->student?->student_number,
+                'batch' => $this->student?->batch,
+                'semester' => $this->student?->semester,
+                'status' => $this->student?->status?->value ?? $this->student?->status,
                 'faculty' => [
                     'id' => $this->student?->faculty?->id,
                     'name' => $this->student?->faculty?->name,
@@ -40,21 +42,19 @@ class UserSingleResource extends JsonResource
                     'name' => $this->student?->classroom?->name,
                 ],
                 'fee_group' => [
-                    'id' => $this->student?->fee_group?->id,
-                    'group' => $this->student?->fee_group?->group,
-                    'amount' => $this->student?->fee_group?->amount,
+                    'id' => $this->student?->feeGroup?->id,
+                    'group' => $this->student?->feeGroup?->group,
+                    'amount' => $this->student?->feeGroup?->amount,
                 ],
             ]),
-
-            'teacher' => $this->when($this->hasRole('Teacher'), [
+            'teacher' => $this->when($this->hasRole('Teacher'), fn () => [
                 'id' => $this->teacher?->id,
                 'teacher_number' => $this->teacher?->teacher_number,
                 'academic_title' => $this->teacher?->academic_title,
                 'faculty_id' => $this->teacher?->faculty_id,
                 'department_id' => $this->teacher?->department_id,
             ]),
-
-            'operator' => $this->when($this->hasRole('Operator'), [
+            'operator' => $this->when($this->hasRole('Operator'), fn () => [
                 'id' => $this->operator?->id,
                 'employee_number' => $this->operator?->employee_number,
                 'faculty_id' => $this->operator?->faculty_id,

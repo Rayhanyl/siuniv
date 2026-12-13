@@ -1,0 +1,37 @@
+# Dokumentasi Proyek — SIUNIV (Sistem Informasi Universitas)
+
+Folder ini berisi seluruh spesifikasi produk, arsitektur kode, standar keamanan, dan aturan validasi yang menjadi acuan tunggal pengembangan **SIUNIV** (Laravel 11 + Inertia.js + React + Tailwind CSS + shadcn/ui + Midtrans Snap).
+
+---
+
+## Struktur Direktori Dokumentasi
+
+```text
+documentation/
+├── README.md                       # Indeks utama & urutan baca dokumentasi
+├── 01-product/
+│   └── PRD.md                      # Kebutuhan produk, alur bisnis, modul & roadmap
+└── 02-technical/
+    ├── 01-ARCHITECTURE.md          # Struktur folder backend/frontend & aturan modularisasi
+    ├── 02-SECURITY.md              # Arsitektur keamanan, anti-IDOR, Midtrans & test checklist
+    └── 03-VALIDATION.md            # Spesifikasi validasi backend (FormRequest) & frontend (useForm)
+```
+
+---
+
+## Daftar Dokumen & Urutan Baca Disarankan
+
+| Urutan | Kategori | Dokumen | Versi | Status | Ringkasan Cakupan |
+| :---: | :--- | :--- | :---: | :---: | :--- |
+| **1** | Produk | [PRD.md](./01-product/PRD.md) | 1.5 | Final Locked | Visi produk, 4 role RBAC, 9 modul (SIAKAD + Cicilan UKT + Konfigurasi Nilai + Landing Page & CMS), gap analysis, out-of-scope, dan roadmap Sprint 0–5. |
+| **2** | Teknis | [01-ARCHITECTURE.md](./02-technical/01-ARCHITECTURE.md) | 1.2 | Final Locked | Struktur folder Laravel (`routes/`, `Services/`, `Policies/`, `Controllers/`, `Requests/`) dan React (`Layouts/`, `Components/shared/`, `Components/domain/`, `Pages/`), serta aturan anti-duplikasi & performa Inertia. |
+| **3** | Teknis | [02-SECURITY.md](./02-technical/02-SECURITY.md) | 1.4 | Final Locked | Keamanan autentikasi/sesi, RBAC + anti-IDOR, keamanan cicilan & webhook Midtrans, CSV/URL/upload safety, security headers, `no-store` cache, dan 17+ checklist test Pest. |
+| **4** | Teknis | [03-VALIDATION.md](./02-technical/03-VALIDATION.md) | 1.2 | Final Locked | Dual-layer validation (Frontend React + Backend Laravel FormRequest & DB locking) untuk seluruh 9 modul beserta penanganan upload multipart Inertia (`_method`). |
+
+---
+
+## Panduan Pembaruan Dokumentasi
+
+1. Setiap perubahan alur bisnis atau penambahan fitur baru wajib memperbarui [PRD.md](./01-product/PRD.md) terlebih dahulu, lalu menyesuaikan dokumen teknis terkait.
+2. Gunakan tautan relatif (`./` atau `../`) untuk referensi antardokumen di dalam folder `documentation/` agar tetap portabel di semua editor dan repositori Git.
+3. Dokumen lanjutan seperti skema database/ERD (`02-technical/04-DATABASE.md`) atau panduan deployment (`03-guides/DEPLOYMENT.md`) dapat ditambahkan mengikuti konvensi penomoran di atas.

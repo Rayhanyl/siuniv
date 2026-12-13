@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StudyResultGrade extends Model
 {
@@ -13,4 +14,22 @@ class StudyResultGrade extends Model
         'weight_of_value',
         'grade',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'weight_of_value' => 'float',
+            'grade' => 'float',
+        ];
+    }
+
+    public function studyResult(): BelongsTo
+    {
+        return $this->belongsTo(StudyResult::class);
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
 }
