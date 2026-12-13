@@ -31,7 +31,7 @@ use Spatie\Permission\PermissionRegistrar;
  * - 12 Operator Program Studi (2 per prodi di 6 prodi)
  * - 50 Dosen lintas seluruh Program Studi
  * - 900 Mahasiswa lintas 6 Prodi, Angkatan 2022–2026, Semester 1/3/5/7, Status & Golongan UKT
- * - 30 Mata Kuliah, Kelas, dan 30 Jadwal Kuliah bebas bentrok 3 arah
+ * - 78 Mata Kuliah (Kurikulum Sem 1–7) dan ~90 Jadwal Kuliah bebas bentrok 3 arah
  * - Tagihan & Cicilan UKT, Pengajuan KRS, Presensi, Nilai Draft, KHS Semester Lalu & Pesan Kontak
  *
  * Jalankan manual: php artisan db:seed --class=DemoActivitySeeder
@@ -120,6 +120,7 @@ class DemoActivitySeeder extends Seeder
 
             // 3. Operator (12 Akun = 2 Operator per Prodi) & Kelas per Prodi
             $classroomsByDept = [];
+            $classroomsByDeptLevel = [];
             foreach ($departments as $code => $dept) {
                 $upperCode = strtoupper($code);
 
@@ -162,23 +163,38 @@ class DemoActivitySeeder extends Seeder
                     );
                 }
 
-                $classNames = in_array($code, ['ti', 'si'], true)
-                    ? ["{$upperCode}-1A", "{$upperCode}-1B", "{$upperCode}-3A", "{$upperCode}-3B", "{$upperCode}-5A", "{$upperCode}-7A"]
-                    : ["{$upperCode}-1A", "{$upperCode}-3A", "{$upperCode}-5A", "{$upperCode}-7A"];
+                $classSpecs = in_array($code, ['ti', 'si'], true)
+                    ? [
+                        ['name' => "{$upperCode}-1A", 'level' => 1],
+                        ['name' => "{$upperCode}-1B", 'level' => 1],
+                        ['name' => "{$upperCode}-3A", 'level' => 3],
+                        ['name' => "{$upperCode}-3B", 'level' => 3],
+                        ['name' => "{$upperCode}-5A", 'level' => 5],
+                        ['name' => "{$upperCode}-7A", 'level' => 7],
+                    ]
+                    : [
+                        ['name' => "{$upperCode}-1A", 'level' => 1],
+                        ['name' => "{$upperCode}-3A", 'level' => 3],
+                        ['name' => "{$upperCode}-5A", 'level' => 5],
+                        ['name' => "{$upperCode}-7A", 'level' => 7],
+                    ];
 
                 $classroomsByDept[$code] = [];
-                foreach ($classNames as $className) {
-                    $classroomsByDept[$code][] = Classroom::query()->firstOrCreate(
+                $classroomsByDeptLevel[$code] = [];
+                foreach ($classSpecs as $classSpec) {
+                    $classroom = Classroom::query()->firstOrCreate(
                         [
                             'department_id' => $dept->id,
                             'academic_year_id' => $activeYear->id,
-                            'name' => $className,
+                            'name' => $classSpec['name'],
                         ],
                         [
                             'faculty_id' => $dept->faculty_id,
-                            'slug' => strtolower($className).'-2026-2027',
+                            'slug' => strtolower($classSpec['name']).'-2026-2027',
                         ],
                     );
+                    $classroomsByDept[$code][] = $classroom;
+                    $classroomsByDeptLevel[$code][$classSpec['level']][] = $classroom;
                 }
             }
 
@@ -320,47 +336,97 @@ class DemoActivitySeeder extends Seeder
                 }
             }
 
-            // 5. 30 Mata Kuliah & Jadwal Kuliah Bebas Bentrok 3 Arah
+            // 5. 78 Mata Kuliah Realistis (Kurikulum Lengkap Sem 1–8) & Jadwal Kuliah Bebas Bentrok 3 Arah
             $courseCatalog = [
                 'ti' => [
                     ['code' => 'TI101', 'name' => 'Algoritma dan Pemrograman', 'credit' => 4, 'semester' => 1],
                     ['code' => 'TI102', 'name' => 'Matematika Diskrit', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'TI103', 'name' => 'Organisasi dan Arsitektur Komputer', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'TI104', 'name' => 'Logika Informatika dan Himpunan', 'credit' => 3, 'semester' => 1],
                     ['code' => 'TI201', 'name' => 'Struktur Data dan Kompleksitas', 'credit' => 4, 'semester' => 2],
+                    ['code' => 'TI202', 'name' => 'Sistem Operasi Modern', 'credit' => 3, 'semester' => 2],
                     ['code' => 'TI301', 'name' => 'Rekayasa Perangkat Lunak', 'credit' => 3, 'semester' => 3],
                     ['code' => 'TI302', 'name' => 'Jaringan Komputer & Cloud', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'TI303', 'name' => 'Basis Data Lanjut dan Optimasi Query', 'credit' => 4, 'semester' => 3],
                     ['code' => 'TI401', 'name' => 'Kecerdasan Buatan Terapan', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'TI402', 'name' => 'Pemrograman Web Full-Stack', 'credit' => 4, 'semester' => 4],
                     ['code' => 'TI501', 'name' => 'Arsitektur Sistem Terdistribusi', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'TI502', 'name' => 'Pembelajaran Mesin & Data Science', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'TI503', 'name' => 'Keamanan Siber & Kriptografi', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'TI701', 'name' => 'Komputasi Paralel & Big Data', 'credit' => 3, 'semester' => 7],
+                    ['code' => 'TI702', 'name' => 'Etika Profesi & Technopreneurship', 'credit' => 2, 'semester' => 7],
                 ],
                 'si' => [
                     ['code' => 'SI101', 'name' => 'Pengantar Sistem Informasi Enterprise', 'credit' => 3, 'semester' => 1],
                     ['code' => 'SI102', 'name' => 'Proses Bisnis Digital', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'SI103', 'name' => 'Dasar Pemrograman Aplikasi Bisnis', 'credit' => 4, 'semester' => 1],
                     ['code' => 'SI201', 'name' => 'Basis Data dan Pemodelan Data', 'credit' => 4, 'semester' => 2],
+                    ['code' => 'SI202', 'name' => 'Analisis dan Perancangan Sistem Informasi', 'credit' => 3, 'semester' => 2],
                     ['code' => 'SI301', 'name' => 'Tata Kelola Teknologi Informasi', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'SI302', 'name' => 'Pemrograman Web Enterprise', 'credit' => 4, 'semester' => 3],
+                    ['code' => 'SI401', 'name' => 'Enterprise Resource Planning (ERP)', 'credit' => 3, 'semester' => 4],
                     ['code' => 'SI501', 'name' => 'Manajemen Proyek Sistem Informasi', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'SI502', 'name' => 'Audit & Keamanan Sistem Informasi', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'SI601', 'name' => 'Business Intelligence & Analitika Data', 'credit' => 3, 'semester' => 6],
+                    ['code' => 'SI602', 'name' => 'Manajemen Layanan TI (ITSM)', 'credit' => 3, 'semester' => 6],
+                    ['code' => 'SI701', 'name' => 'E-Business & Strategi Transformasi Digital', 'credit' => 3, 'semester' => 7],
+                    ['code' => 'SI702', 'name' => 'Metodologi Penelitian Sistem Informasi', 'credit' => 2, 'semester' => 7],
                 ],
                 'mi' => [
                     ['code' => 'MI101', 'name' => 'Pemrograman Web Praktis', 'credit' => 4, 'semester' => 1],
-                    ['code' => 'MI102', 'name' => 'Desain Antarmuka Pengguna', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'MI102', 'name' => 'Desain Antarmuka Pengguna (UI/UX)', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'MI103', 'name' => 'Logika Algoritma dan Praktikum', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'MI201', 'name' => 'Basis Data Relasional Terapan', 'credit' => 4, 'semester' => 2],
+                    ['code' => 'MI202', 'name' => 'Sistem Operasi & Administrasi Server', 'credit' => 3, 'semester' => 2],
                     ['code' => 'MI301', 'name' => 'Pengembangan Aplikasi Mobile', 'credit' => 4, 'semester' => 3],
+                    ['code' => 'MI302', 'name' => 'Pemrograman Berorientasi Objek Lanjut', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'MI401', 'name' => 'Keamanan Aplikasi Web & API', 'credit' => 3, 'semester' => 4],
                     ['code' => 'MI501', 'name' => 'Integrasi API & DevOps Dasar', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'MI502', 'name' => 'Proyek Sistem Informasi Terapan', 'credit' => 4, 'semester' => 5],
+                    ['code' => 'MI701', 'name' => 'Kewirausahaan Digital & Freelancing', 'credit' => 2, 'semester' => 7],
+                    ['code' => 'MI702', 'name' => 'Komputasi Awan Praktis', 'credit' => 3, 'semester' => 7],
                 ],
                 'mnj' => [
                     ['code' => 'MNJ101', 'name' => 'Pengantar Manajemen & Bisnis Digital', 'credit' => 3, 'semester' => 1],
                     ['code' => 'MNJ102', 'name' => 'Ekonomi Mikro Terapan', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'MNJ103', 'name' => 'Matematika Ekonomi dan Bisnis', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'MNJ201', 'name' => 'Ekonomi Makro & Kebijakan Moneter', 'credit' => 3, 'semester' => 2],
+                    ['code' => 'MNJ202', 'name' => 'Akuntansi Manajerial', 'credit' => 3, 'semester' => 2],
                     ['code' => 'MNJ301', 'name' => 'Pemasaran Digital & Analitika', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'MNJ302', 'name' => 'Statistika Bisnis & Riset Pasar', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'MNJ401', 'name' => 'Manajemen Sumber Daya Manusia Modern', 'credit' => 3, 'semester' => 4],
                     ['code' => 'MNJ501', 'name' => 'Manajemen Operasional & Rantai Pasok', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'MNJ502', 'name' => 'Manajemen Keuangan Korporasi', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'MNJ701', 'name' => 'Strategi Bisnis & Inovasi Model Bisnis', 'credit' => 3, 'semester' => 7],
+                    ['code' => 'MNJ702', 'name' => 'Analisis Kelayakan Investasi Bisnis', 'credit' => 3, 'semester' => 7],
                 ],
                 'akt' => [
                     ['code' => 'AKT101', 'name' => 'Pengantar Akuntansi Keuangan', 'credit' => 3, 'semester' => 1],
                     ['code' => 'AKT102', 'name' => 'Perpajakan Indonesia', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'AKT103', 'name' => 'Hukum Bisnis & Etika Profesi Akuntan', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'AKT201', 'name' => 'Akuntansi Keuangan Menengah I', 'credit' => 3, 'semester' => 2],
+                    ['code' => 'AKT202', 'name' => 'Akuntansi Biaya dan Penganggaran', 'credit' => 3, 'semester' => 2],
                     ['code' => 'AKT301', 'name' => 'Audit Sistem Informasi Akuntansi', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'AKT302', 'name' => 'Sistem Informasi Akuntansi Terintegrasi', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'AKT401', 'name' => 'Akuntansi Keuangan Menengah II', 'credit' => 3, 'semester' => 4],
                     ['code' => 'AKT501', 'name' => 'Akuntansi Manajemen Strategis', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'AKT502', 'name' => 'Akuntansi Sektor Publik & Pemerintahan', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'AKT701', 'name' => 'Auditing & Assurance Profesional', 'credit' => 3, 'semester' => 7],
+                    ['code' => 'AKT702', 'name' => 'Analisis Laporan Keuangan & Pasar Modal', 'credit' => 3, 'semester' => 7],
                 ],
                 'ikm' => [
                     ['code' => 'IKM101', 'name' => 'Teori Komunikasi & Media Baru', 'credit' => 3, 'semester' => 1],
                     ['code' => 'IKM102', 'name' => 'Penulisan Jurnalistik Digital', 'credit' => 3, 'semester' => 1],
-                    ['code' => 'IKM301', 'name' => 'Strategi Hubungan Masyarakat', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'IKM103', 'name' => 'Pengantar Ilmu Komunikasi Massa', 'credit' => 3, 'semester' => 1],
+                    ['code' => 'IKM201', 'name' => 'Komunikasi Antarpribadi dan Organisasi', 'credit' => 3, 'semester' => 2],
+                    ['code' => 'IKM202', 'name' => 'Fotografi & Sinematografi Dasar', 'credit' => 3, 'semester' => 2],
+                    ['code' => 'IKM301', 'name' => 'Strategi Hubungan Masyarakat (PR)', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'IKM302', 'name' => 'Periklanan & Manajemen Merek', 'credit' => 3, 'semester' => 3],
+                    ['code' => 'IKM401', 'name' => 'Komunikasi Pemasaran Terpadu', 'credit' => 3, 'semester' => 4],
                     ['code' => 'IKM501', 'name' => 'Produksi Konten Multiplatform', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'IKM502', 'name' => 'Hukum dan Etika Media Digital', 'credit' => 3, 'semester' => 5],
+                    ['code' => 'IKM701', 'name' => 'Riset Komunikasi & Analisis Opini Publik', 'credit' => 3, 'semester' => 7],
+                    ['code' => 'IKM702', 'name' => 'Komunikasi Krisis & Reputasi Korporat', 'credit' => 3, 'semester' => 7],
                 ],
             ];
 
@@ -370,29 +436,89 @@ class DemoActivitySeeder extends Seeder
                 ScheduleDay::RABU->value,
                 ScheduleDay::KAMIS->value,
                 ScheduleDay::JUMAT->value,
+                ScheduleDay::SABTU->value,
             ];
             $timeSlots = [
-                ['08:00', '10:30'],
-                ['10:45', '13:15'],
-                ['13:30', '16:00'],
-                ['16:15', '18:30'],
+                ['07:30', '09:30'],
+                ['09:45', '11:45'],
+                ['13:00', '15:00'],
+                ['15:15', '17:15'],
+                ['18:30', '20:30'],
             ];
 
             $schedulesByDept = [];
+            $schedulesByClassroom = [];
+            $schedulesByDeptSemester = [];
             $coursesByDept = [];
-            $slotCounter = 0;
 
+            // Pelacak slot terpakai agar jadwal dijamin bebas bentrok 3 arah (dosen, kelas, ruangan)
+            $usedTeacherSlot = [];
+            $usedClassSlot = [];
+            $usedRoomSlot = [];
+            $allocateScheduleSlot = static function (int $teacherId, int $classroomId, int $seedOffset, bool $online = false) use (
+                $days,
+                $timeSlots,
+                &$usedTeacherSlot,
+                &$usedClassSlot,
+                &$usedRoomSlot,
+            ): array {
+                $totalCombos = count($days) * count($timeSlots);
+
+                for ($attempt = 0; $attempt < $totalCombos * 2; $attempt++) {
+                    $idx = ($seedOffset + $attempt) % $totalCombos;
+                    $day = $days[intdiv($idx, count($timeSlots))];
+                    $slot = $timeSlots[$idx % count($timeSlots)];
+                    $slotKey = "{$day}|{$slot[0]}";
+
+                    if (isset($usedTeacherSlot["{$teacherId}|{$slotKey}"]) || isset($usedClassSlot["{$classroomId}|{$slotKey}"])) {
+                        continue;
+                    }
+
+                    $room = 'Daring';
+                    if (! $online) {
+                        $building = $attempt % 2 === 0 ? 'Gedung A' : 'Gedung B';
+                        $roomNum = 101 + (($seedOffset + $attempt) % 24);
+                        $candidateRoom = "{$building} - R.{$roomNum}";
+
+                        while (isset($usedRoomSlot["{$candidateRoom}|{$slotKey}"])) {
+                            $roomNum++;
+                            $candidateRoom = "{$building} - R.{$roomNum}";
+                        }
+                        $room = $candidateRoom;
+                        $usedRoomSlot["{$room}|{$slotKey}"] = true;
+                    }
+
+                    $usedTeacherSlot["{$teacherId}|{$slotKey}"] = true;
+                    $usedClassSlot["{$classroomId}|{$slotKey}"] = true;
+
+                    return [$day, $slot[0], $slot[1], $room];
+                }
+
+                // Fallback aman dengan slot paling longgar
+                return [$days[5], '18:30', '20:30', 'Daring'];
+            };
+
+            $slotSeed = 0;
             foreach ($courseCatalog as $deptCode => $courseList) {
                 $dept = $departments->get($deptCode);
                 $deptTeachers = $teachersByDept[$deptCode] ?? [];
-                $deptClassrooms = $classroomsByDept[$deptCode] ?? [];
+                $deptLevels = $classroomsByDeptLevel[$deptCode] ?? [];
 
-                if (! $dept || $deptTeachers === [] || $deptClassrooms === []) {
+                if (! $dept || $deptTeachers === [] || $deptLevels === []) {
                     continue;
                 }
 
+                // Round-robin ketat agar 100% dari 50 dosen memiliki minimal 1 jadwal kuliah
+                $teacherCursor = 0;
+                $nextDeptTeacher = static function () use ($deptTeachers, &$teacherCursor) {
+                    $teacher = $deptTeachers[$teacherCursor % count($deptTeachers)];
+                    $teacherCursor++;
+
+                    return $teacher;
+                };
+
                 foreach ($courseList as $idx => $cSpec) {
-                    $assignedTeacher = $deptTeachers[$idx % count($deptTeachers)];
+                    $assignedTeacher = $nextDeptTeacher();
                     $course = Course::query()->updateOrCreate(
                         ['code' => $cSpec['code']],
                         [
@@ -407,16 +533,21 @@ class DemoActivitySeeder extends Seeder
                     );
                     $coursesByDept[$deptCode][] = $course;
 
-                    $classroom = $cSpec['semester'] >= 3 && count($deptClassrooms) > 2
-                        ? $deptClassrooms[2]
-                        : $deptClassrooms[0];
+                    $level = match (true) {
+                        $cSpec['semester'] >= 7 => 7,
+                        $cSpec['semester'] >= 5 => 5,
+                        $cSpec['semester'] >= 3 => 3,
+                        default => 1,
+                    };
+                    $levelClassrooms = $deptLevels[$level] ?? ($classroomsByDept[$deptCode] ?? []);
+                    $classroom = $levelClassrooms[0];
 
-                    // Pastikan hari + slot waktu + ruang unik untuk mencegah bentrok
-                    $day = $days[intdiv($slotCounter, count($timeSlots)) % count($days)];
-                    $timeSlot = $timeSlots[$slotCounter % count($timeSlots)];
-                    $roomNumber = 201 + $slotCounter;
-                    $room = $idx === count($courseList) - 1 ? 'Daring' : "Gedung A - R.{$roomNumber}";
-                    $slotCounter++;
+                    [$day, $startTime, $endTime, $room] = $allocateScheduleSlot(
+                        $assignedTeacher->id,
+                        $classroom->id,
+                        $slotSeed++,
+                        $cSpec['semester'] >= 7 && $idx % 2 === 1,
+                    );
 
                     $schedule = Schedule::query()->updateOrCreate(
                         [
@@ -430,41 +561,49 @@ class DemoActivitySeeder extends Seeder
                             'teacher_id' => $assignedTeacher->id,
                             'room' => $room,
                             'day_of_week' => $day,
-                            'start_time' => $timeSlot[0],
-                            'end_time' => $timeSlot[1],
-                            'quota' => 250,
+                            'start_time' => $startTime,
+                            'end_time' => $endTime,
+                            'quota' => 50,
                         ],
                     );
 
                     $schedulesByDept[$deptCode][] = $schedule;
+                    $schedulesByClassroom[$classroom->id][] = $schedule;
+                    $schedulesByDeptSemester[$deptCode][$level][] = $schedule;
 
-                    // Tambah kelas paralel untuk prodi besar agar jadwal minimal >= 32 kelas
-                    if (in_array($deptCode, ['ti', 'si'], true) && $idx < 2 && count($deptClassrooms) > 1) {
-                        $parallelTeacher = $deptTeachers[($idx + 3) % count($deptTeachers)];
-                        $parallelDay = $days[(intdiv($slotCounter, count($timeSlots)) + 1) % count($days)];
-                        $parallelSlot = $timeSlots[$slotCounter % count($timeSlots)];
-                        $parallelRoom = 'Gedung B - R.'.(301 + $slotCounter);
-                        $slotCounter++;
+                    // Tambah kelas paralel untuk prodi besar (TI & SI) pada kelas B (1B & 3B)
+                    if (in_array($deptCode, ['ti', 'si'], true) && count($levelClassrooms) > 1) {
+                        $parallelClassroom = $levelClassrooms[1];
+                        $parallelTeacher = $nextDeptTeacher();
+
+                        [$pDay, $pStart, $pEnd, $pRoom] = $allocateScheduleSlot(
+                            $parallelTeacher->id,
+                            $parallelClassroom->id,
+                            $slotSeed++,
+                            false,
+                        );
 
                         $parallelSchedule = Schedule::query()->updateOrCreate(
                             [
                                 'academic_year_id' => $activeYear->id,
                                 'course_id' => $course->id,
-                                'classroom_id' => $deptClassrooms[1]->id,
+                                'classroom_id' => $parallelClassroom->id,
                             ],
                             [
                                 'faculty_id' => $dept->faculty_id,
                                 'department_id' => $dept->id,
                                 'teacher_id' => $parallelTeacher->id,
-                                'room' => $parallelRoom,
-                                'day_of_week' => $parallelDay,
-                                'start_time' => $parallelSlot[0],
-                                'end_time' => $parallelSlot[1],
-                                'quota' => 250,
+                                'room' => $pRoom,
+                                'day_of_week' => $pDay,
+                                'start_time' => $pStart,
+                                'end_time' => $pEnd,
+                                'quota' => 50,
                             ],
                         );
 
                         $schedulesByDept[$deptCode][] = $parallelSchedule;
+                        $schedulesByClassroom[$parallelClassroom->id][] = $parallelSchedule;
+                        $schedulesByDeptSemester[$deptCode][$level][] = $parallelSchedule;
                     }
                 }
             }
@@ -502,9 +641,13 @@ class DemoActivitySeeder extends Seeder
                 $deptCode = $entry['code'];
                 $dept = $departments->get($deptCode);
                 $deptClassrooms = $classroomsByDept[$deptCode] ?? [];
-                if (! $dept || $deptClassrooms === []) {
+                $deptLevels = $classroomsByDeptLevel[$deptCode] ?? [];
+                if (! $dept || $deptClassrooms === [] || $deptLevels === []) {
                     continue;
                 }
+
+                $batchByLevel = [1 => 2026, 3 => 2025, 5 => 2024, 7 => 2023];
+                $availableLevels = [1, 3, 5, 7];
 
                 for ($k = 0; $k < $entry['count']; $k++) {
                     $nim = (string) (2026010000 + $seq);
@@ -515,7 +658,7 @@ class DemoActivitySeeder extends Seeder
                         $status = StudentStatus::ACTIVE->value;
                         $batch = 2026;
                         $semester = 1;
-                        $classroom = $deptClassrooms[0];
+                        $classroom = $deptLevels[1][0];
                         $feeGroup = $feeGroups->get(1) ?? $feeGroups->first();
                     } else {
                         $firstName = $firstNames[($seq * 3 + $k) % count($firstNames)];
@@ -524,30 +667,26 @@ class DemoActivitySeeder extends Seeder
                         $emailSlug = strtolower("{$firstName}.{$lastName}.{$seq}");
                         $email = "{$emailSlug}@student.akadema.ac.id";
 
+                        // Distribusikan status secara merata di SETIAP prodi & kelas (85% Aktif, 5% Cuti, 5% Lulus, 5% Non-Aktif)
+                        $modStatus = $k % 20;
                         $status = match (true) {
-                            $seq <= 765 => StudentStatus::ACTIVE->value,
-                            $seq <= 819 => StudentStatus::LEAVE->value,
-                            $seq <= 873 => StudentStatus::GRADUATED->value,
+                            $modStatus <= 16 => StudentStatus::ACTIVE->value,
+                            $modStatus === 17 => StudentStatus::LEAVE->value,
+                            $modStatus === 18 => StudentStatus::GRADUATED->value,
                             default => StudentStatus::NON_ACTIVE->value,
                         };
 
-                        $batchOptions = [2026, 2025, 2024, 2023];
-                        $batch = $status === StudentStatus::GRADUATED->value
-                            ? 2022
-                            : $batchOptions[$seq % count($batchOptions)];
-                        $semester = match ($batch) {
-                            2026 => 1,
-                            2025 => 3,
-                            2024 => 5,
-                            default => 7,
-                        };
+                        if ($status === StudentStatus::GRADUATED->value) {
+                            $semester = 7;
+                            $batch = 2022;
+                        } else {
+                            $semester = $availableLevels[$k % count($availableLevels)];
+                            $batch = $batchByLevel[$semester];
+                        }
 
-                        $classroom = match (true) {
-                            $semester >= 7 && count($deptClassrooms) >= 6 => $deptClassrooms[5],
-                            $semester >= 5 && count($deptClassrooms) >= 5 => $deptClassrooms[4],
-                            $semester >= 3 && count($deptClassrooms) >= 3 => $deptClassrooms[2 + ($seq % 2)],
-                            default => $deptClassrooms[$seq % min(2, count($deptClassrooms))],
-                        };
+                        $levelRooms = $deptLevels[$semester] ?? $deptClassrooms;
+                        // Bagi mahasiswa semester 1 & 3 di TI/SI merata ke kelas A & B
+                        $classroom = $levelRooms[intdiv($k, count($availableLevels)) % count($levelRooms)];
                         $feeGroup = $feeGroups[$seq % $feeGroups->count()];
                     }
 
@@ -715,6 +854,7 @@ class DemoActivitySeeder extends Seeder
                     'active_index' => $activeIndex,
                     'seq' => $plan['seq'],
                     'dept_code' => $plan['dept_code'],
+                    'classroom_id' => $plan['classroom_id'],
                     'semester' => $plan['semester'],
                     'total_amount' => $totalAmount,
                     'paid_amount' => $paidAmount,
@@ -876,6 +1016,7 @@ class DemoActivitySeeder extends Seeder
             $pivotRows = [];
             $attendanceRows = [];
             $gradeRows = [];
+            $inClassCounter = [];
 
             foreach ($activeStudyPlans as $spRow) {
                 $meta = $activePlansMeta[$spRow->student_id] ?? null;
@@ -888,7 +1029,40 @@ class DemoActivitySeeder extends Seeder
                     continue;
                 }
 
-                $chosenSchedules = array_slice($deptSchedules, 0, min(3, count($deptSchedules)));
+                // Prioritaskan jadwal kelas mahasiswa sendiri dengan rotasi melingkar agar SEMUA jadwal terisi merata
+                $classroomId = $meta['classroom_id'];
+                $classSchedules = $schedulesByClassroom[$classroomId] ?? [];
+                $inClassIdx = $inClassCounter[$classroomId] ?? 0;
+                $inClassCounter[$classroomId] = $inClassIdx + 1;
+
+                $rotatedClassSchedules = [];
+                if ($classSchedules !== []) {
+                    $cCount = count($classSchedules);
+                    for ($offset = 0; $offset < $cCount; $offset++) {
+                        $rotatedClassSchedules[] = $classSchedules[($inClassIdx + $offset) % $cCount];
+                    }
+                }
+
+                $levelSchedules = $schedulesByDeptSemester[$meta['dept_code']][$meta['semester']] ?? [];
+                $candidatePool = array_merge($rotatedClassSchedules, $levelSchedules, $deptSchedules);
+
+                $chosenSchedules = [];
+                $seenCourseIds = [];
+                foreach ($candidatePool as $candidate) {
+                    if (isset($seenCourseIds[$candidate->course_id])) {
+                        continue;
+                    }
+                    $chosenSchedules[] = $candidate;
+                    $seenCourseIds[$candidate->course_id] = true;
+
+                    if (count($chosenSchedules) >= 4) {
+                        break;
+                    }
+                }
+
+                if ($chosenSchedules === []) {
+                    continue;
+                }
                 foreach ($chosenSchedules as $sch) {
                     $pk = "{$spRow->id}|{$sch->id}";
                     if (! $existingPivotKeys->has($pk)) {
@@ -900,47 +1074,51 @@ class DemoActivitySeeder extends Seeder
                     }
                 }
 
-                // Presensi & Nilai Draft untuk KRS Approve pada prodi TI, SI, dan MI
-                if ($spRow->status === StudyPlanStatus::APPROVED->value && in_array($meta['dept_code'], ['ti', 'si', 'mi'], true)) {
-                    $primarySchedule = $chosenSchedules[0];
+                // Presensi & Nilai Draft untuk semua KRS Approve lintas seluruh 6 Prodi
+                if ($spRow->status === StudyPlanStatus::APPROVED->value) {
                     $activeIdx = $meta['active_index'];
+                    $attendanceTargets = array_slice($chosenSchedules, 0, min(2, count($chosenSchedules)));
 
-                    for ($section = 1; $section <= 4; $section++) {
-                        $attKey = "{$primarySchedule->id}|{$spRow->student_id}|{$section}";
-                        if (! $existingAttendanceKeys->has($attKey)) {
-                            $attendanceRows[] = [
-                                'academic_year_id' => $activeYear->id,
-                                'schedule_id' => $primarySchedule->id,
-                                'course_id' => $primarySchedule->course_id,
-                                'student_id' => $spRow->student_id,
-                                'classroom_id' => $primarySchedule->classroom_id,
-                                'section' => $section,
-                                'status' => ($activeIdx + $section) % 8 !== 0,
-                                'created_at' => $now,
-                                'updated_at' => $now,
-                            ];
+                    foreach ($attendanceTargets as $targetSchedule) {
+                        for ($section = 1; $section <= 4; $section++) {
+                            $attKey = "{$targetSchedule->id}|{$spRow->student_id}|{$section}";
+                            if (! $existingAttendanceKeys->has($attKey)) {
+                                $attendanceRows[] = [
+                                    'academic_year_id' => $activeYear->id,
+                                    'schedule_id' => $targetSchedule->id,
+                                    'course_id' => $targetSchedule->course_id,
+                                    'student_id' => $spRow->student_id,
+                                    'classroom_id' => $targetSchedule->classroom_id,
+                                    'section' => $section,
+                                    'status' => ($activeIdx + $section) % 8 !== 0,
+                                    'created_at' => $now,
+                                    'updated_at' => $now,
+                                ];
+                                $existingAttendanceKeys->put($attKey, true);
+                            }
                         }
-                    }
 
-                    foreach ([
-                        ['category' => 'Tugas', 'score' => 75 + (($activeIdx * 3) % 23)],
-                        ['category' => 'UTS', 'score' => 72 + (($activeIdx * 5) % 26)],
-                    ] as $gSpec) {
-                        $gKey = "{$primarySchedule->id}|{$spRow->student_id}|{$gSpec['category']}|1";
-                        if (! $existingGradeKeys->has($gKey)) {
-                            $gradeRows[] = [
-                                'academic_year_id' => $activeYear->id,
-                                'schedule_id' => $primarySchedule->id,
-                                'course_id' => $primarySchedule->course_id,
-                                'student_id' => $spRow->student_id,
-                                'classroom_id' => $primarySchedule->classroom_id,
-                                'category' => $gSpec['category'],
-                                'section' => 1,
-                                'grade' => $gSpec['score'],
-                                'is_locked' => false,
-                                'created_at' => $now,
-                                'updated_at' => $now,
-                            ];
+                        foreach ([
+                            ['category' => 'Tugas', 'score' => 75 + (($activeIdx * 3) % 23)],
+                            ['category' => 'UTS', 'score' => 72 + (($activeIdx * 5) % 26)],
+                        ] as $gSpec) {
+                            $gKey = "{$targetSchedule->id}|{$spRow->student_id}|{$gSpec['category']}|1";
+                            if (! $existingGradeKeys->has($gKey)) {
+                                $gradeRows[] = [
+                                    'academic_year_id' => $activeYear->id,
+                                    'schedule_id' => $targetSchedule->id,
+                                    'course_id' => $targetSchedule->course_id,
+                                    'student_id' => $spRow->student_id,
+                                    'classroom_id' => $targetSchedule->classroom_id,
+                                    'category' => $gSpec['category'],
+                                    'section' => 1,
+                                    'grade' => $gSpec['score'],
+                                    'is_locked' => false,
+                                    'created_at' => $now,
+                                    'updated_at' => $now,
+                                ];
+                                $existingGradeKeys->put($gKey, true);
+                            }
                         }
                     }
                 }
@@ -948,6 +1126,20 @@ class DemoActivitySeeder extends Seeder
 
             foreach (array_chunk($pivotRows, 400) as $chunk) {
                 DB::table('study_plan_schedule')->insert($chunk);
+            }
+
+            // Sesuaikan kuota setiap jadwal agar selalu realistis dan tidak pernah di bawah jumlah peserta KRS Approve
+            $approvedCountsBySchedule = DB::table('study_plan_schedule')
+                ->join('study_plans', 'study_plans.id', '=', 'study_plan_schedule.study_plan_id')
+                ->where('study_plans.academic_year_id', $activeYear->id)
+                ->where('study_plans.status', StudyPlanStatus::APPROVED->value)
+                ->select('study_plan_schedule.schedule_id', DB::raw('COUNT(*) as total'))
+                ->groupBy('study_plan_schedule.schedule_id')
+                ->pluck('total', 'schedule_id');
+
+            foreach ($approvedCountsBySchedule as $schId => $approvedTotal) {
+                $targetQuota = max(35, (int) (ceil(((int) $approvedTotal + 8) / 5) * 5));
+                Schedule::query()->whereKey($schId)->update(['quota' => $targetQuota]);
             }
 
             foreach (array_chunk($attendanceRows, 400) as $chunk) {

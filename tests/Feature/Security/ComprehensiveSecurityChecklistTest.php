@@ -139,8 +139,13 @@ test('failed midtrans signature logs security warning and optional DemoActivityS
     expect(\App\Models\Operator::query()->count())->toBeGreaterThanOrEqual(12);
     expect(Teachers::query()->count())->toBe(50);
     expect(Student::query()->count())->toBe(900);
-    expect(Schedule::query()->count())->toBeGreaterThanOrEqual(30);
+    expect(\App\Models\Course::query()->count())->toBeGreaterThanOrEqual(78);
+    expect(Schedule::query()->count())->toBeGreaterThanOrEqual(78);
     expect(StudyPlan::query()->count())->toBeGreaterThanOrEqual(500);
     expect(Fee::query()->count())->toBeGreaterThanOrEqual(700);
     expect(Attendance::query()->count())->toBeGreaterThanOrEqual(200);
+    expect(\App\Models\Classroom::query()->whereDoesntHave('students')->count())->toBe(0);
+    expect(\App\Models\Classroom::query()->whereDoesntHave('schedules')->count())->toBe(0);
+    expect(Teachers::query()->whereDoesntHave('schedules')->count())->toBe(0);
+    expect(Schedule::query()->whereDoesntHave('studyPlans')->count())->toBe(0);
 });

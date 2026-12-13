@@ -44,7 +44,7 @@ php artisan akadema:check-readiness
 
 > **Catatan Seeding:**
 > - Untuk data master awal + 4 akun demo standar, jalankan `php artisan db:seed`.
-> - Untuk data simulasi realistis dalam jumlah besar (**3 superadmin, 12 operator prodi, 50 dosen, 900 mahasiswa, jadwal, tagihan UKT, KRS, presensi, nilai, KHS/IPK, dan pesan kontak**), jalankan seeder opsional terpisah:
+> - Untuk data simulasi realistis dalam jumlah besar (**3 superadmin, 12 operator prodi, 50 dosen, 900 mahasiswa, 78 mata kuliah, ~90 jadwal kuliah, tagihan UKT, KRS, presensi, nilai, KHS/IPK, dan pesan kontak**), jalankan seeder opsional terpisah:
 >   `php artisan db:seed --class=DemoActivitySeeder`
 
 ---
